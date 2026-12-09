@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>BDS Attendance</title>
+<meta name="claude:search" content="Attendance tracker for III BDS dental students based on the 2026-2027 weekly timetable. Pick a date, mark each class present or absent, manage a student roster with Batch A and B, and view attendance percentages by subject. Similar to a classroom attendance register app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667;--bd:#dde1e7;--pri:#0f6e56;--ok:#1d9a6c;--no:#d64545;--warn:#fff1f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2226;--tx:#eceff2;--mut:#9aa3ad;--bd:#31373d;--pri:#3cc19a;--warn:#3a2323;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1e2226;--tx:#eceff2;--mut:#9aa3ad;--bd:#31373d;--pri:#3cc19a;--warn:#3a2323;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif;padding:12px;max-width:640px;margin:auto}
+h1{font-size:17px;margin:4px 0 10px}.tabs{display:flex;gap:6px;margin-bottom:10px}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.tab{flex:1;padding:9px;border:1px solid var(--bd);background:var(--card);border-radius:8px;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+input,select,textarea{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+.slots{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
+.slot{flex:0 0 auto;padding:8px 10px;border:1px solid var(--bd);background:var(--card);border-radius:8px;text-align:left;cursor:pointer;max-width:170px}
+.slot.on{border-color:var(--pri);outline:2px solid var(--pri)}.slot small{display:block;color:var(--mut)}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.row .n{flex:1}.row small{color:var(--mut);display:block}
+.pa{display:flex;gap:4px}.pa button{width:38px;height:36px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer;font-weight:600}
+.pa .p.on{background:var(--ok);color:#fff;border-color:var(--ok)}.pa .a.on{background:var(--no);color:#fff;border-color:var(--no)}
+.bar{display:flex;gap:6px;margin:8px 0}.btn{padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);cursor:pointer}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.mut{color:var(--mut);font-size:13px}
+.low{background:var(--warn);border-color:var(--no)}.pct{font-weight:700}.off{padding:14px;text-align:center;color:var(--mut)}
+.tbl{overflow-x:auto}.tab{padding:9px 4px;font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.cd{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}.cd b{font-size:22px;display:block}.cd span{color:var(--mut);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}.panel h2{font-size:15px;margin:0 0 8px}
+.flex{display:flex;align-items:center;gap:14px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.br{margin:7px 0}.br .l{display:flex;justify-content:space-between;font-size:13px}.br .t{height:9px;background:var(--bd);border-radius:5px;overflow:hidden}.br .f{height:100%;background:var(--ok)}.br .f.lo{background:var(--no)}
+.sr{cursor:pointer}.det{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;margin:-2px 0 8px}
+body{padding:0 12px 28px}
+.hero{background:linear-gradient(135deg,#0b5f4a,#16a085 60%,#2bc4a0);color:#fff;border-radius:0 0 24px 24px;margin:0 -12px;padding:22px 18px 40px}
+.hero small{opacity:.85;font-size:12px;letter-spacing:.04em;text-transform:uppercase}.hero h1{font-size:21px;margin:4px 0 2px}.hero div{opacity:.9;font-size:13px}
+.tabs{background:var(--card);padding:4px;border-radius:16px;border:1px solid var(--bd);box-shadow:0 4px 14px rgba(0,0,0,.12);margin:-24px 0 14px;position:relative;gap:2px}
+.tab{border:0;background:transparent;border-radius:12px;font-weight:600;color:var(--mut);transition:.15s}.tab.on{background:var(--pri);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.row,.panel,.cd,.det,.slot{border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.row{padding:10px 12px;transition:.15s}.row.low{border-left:4px solid var(--no)}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#16a085,#0b5f4a);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:0 0 auto}.av.b{background:linear-gradient(135deg,#f39c12,#d35400)}
+.cd{border-left:4px solid #3498db}.cd:nth-child(2){border-color:#9b59b6}.cd:nth-child(3){border-color:var(--ok)}.cd:nth-child(4){border-color:var(--no)}.cd b{font-size:26px}
+.panel h2{font-size:16px}
+.pa button{border-radius:50%;width:40px;height:40px;transition:.12s}.pa .p.on,.pa .a.on{box-shadow:0 2px 8px rgba(0,0,0,.25);transform:scale(1.08)}
+.slot.on{background:var(--pri);color:#fff;outline:0;border-color:var(--pri)}.slot.on small{color:#e6fff7}
+.btn{border-radius:12px;font-weight:600}.btn.pri{background:linear-gradient(135deg,#16a085,#0b5f4a);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+input[type=date],select{border-radius:12px;padding:11px;font-weight:600}
+.br .t{height:10px}.br .f{background:linear-gradient(90deg,#16a085,#2ecc71);border-radius:5px}.br .f.lo{background:linear-gradient(90deg,#c0392b,#e74c3c)}
+.pct{font-size:17px}.low .pct{color:var(--no)}
+.chips{display:flex;gap:6px;margin:0 0 10px}.chip{padding:6px 12px;border-radius:20px;border:1px solid var(--bd);background:var(--card);font-weight:600;font-size:13px;cursor:pointer;color:var(--mut)}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+body{font:15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 300px at 50% -80px,rgba(22,160,133,.12),transparent),var(--bg)}
+.hero{position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(11,95,74,.25)}.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}.hero::before{width:180px;height:180px;right:-50px;top:-70px}.hero::after{width:110px;height:110px;right:70px;bottom:-60px}.hero h1{letter-spacing:.02em;font-size:24px}
+.daynav{display:flex;gap:8px;align-items:stretch}.daynav .btn{width:46px;font-size:22px;padding:0}.dn{flex:1}.dn span{display:block;text-align:center;font-size:12px;color:var(--mut);margin-top:3px}
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;margin:0 0 6px;align-items:center}
+.cnt{margin-left:auto;display:flex;gap:4px}.cnt i{font-style:normal;font-size:12px;font-weight:700;padding:4px 8px;border-radius:12px;background:var(--card);border:1px solid var(--bd)}.c1{color:var(--ok)}.c2{color:var(--no)}.c3{color:var(--mut)}
+.row.mp{border-left:4px solid var(--ok)}.row.ma{border-left:4px solid var(--no)}
+.slot{min-width:110px}.slot b{display:block;font-size:13px}
+.off{padding:34px 14px}.off .em{display:block;font-size:38px;margin-bottom:6px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.btn:active,.pa button:active,.slot:active,.tab:active,.chip:active{transform:scale(.96)}
+.anim>*{animation:up .28s ease both}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.sc{text-align:center;padding:10px 6px;border:1px solid var(--bd);border-radius:14px}.sc svg{display:block;margin:0 auto}.sc b{display:block;font-size:13px;margin-top:4px}.sc span{font-size:12px;color:var(--mut)}.sc.lo{border-color:var(--no)}
+.sr::after{content:"›";color:var(--mut);font-size:20px;margin-left:4px}
+.warnp{border-color:var(--no);background:var(--warn)}.okp{border-color:var(--ok)}.al{padding:8px 0;border-top:1px solid var(--bd)}.al b{display:block;margin-bottom:4px}.al.sr::after{content:none}.tg{display:inline-block;background:var(--no);color:#fff;border-radius:12px;padding:2px 9px;font-size:12px;font-weight:600;margin:0 4px 4px 0}.wn{display:block;color:var(--no);font-weight:600}
+:root{--serif:"Merriweather",Georgia,"Times New Roman",serif;--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--gold:#c9a227;--pri:#1f3a5f;--prib:#1f3a5f;--bg:#f3f4f7}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--pri:#7ea6dd;--prib:#2f5c9e}}
+:root[data-theme="dark"]{--pri:#7ea6dd;--prib:#2f5c9e}
+body{font-family:var(--sans);font-size:15px;line-height:1.45;background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--serif)}
+.hero{background:linear-gradient(135deg,#14284a,#1f3a5f 60%,#2d5287);box-shadow:0 8px 24px rgba(20,40,74,.3)}
+.hero small{color:#e7cf7a;opacity:1;font-size:11px;font-weight:600;letter-spacing:.14em}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:24px;letter-spacing:.06em;margin:8px 0 4px}
+.hero div{display:inline-block;border-top:1px solid rgba(201,162,39,.7);padding-top:6px;margin-top:4px;font-size:12.5px;letter-spacing:.06em;opacity:.95}
+.tab{font-size:13.5px;letter-spacing:.01em}
+.tab.on,.chip.on,.slot.on,.btn.pri{background:var(--prib);border-color:var(--prib);color:#fff}
+.btn.pri{background:linear-gradient(135deg,var(--prib),#34588c)}
+.panel h2{font-size:15px;font-weight:700;letter-spacing:.02em;padding-bottom:8px;margin:0 0 10px;border-bottom:1px solid var(--bd)}
+.panel .flex>div>b{font-family:var(--serif)}
+.av{background:linear-gradient(135deg,#1f3a5f,#34588c);font-family:var(--sans)}.av.b{background:linear-gradient(135deg,#b8891a,#8a6410)}
+.cd{border-left-color:#1f3a5f}.cd:nth-child(2){border-color:var(--gold)}.cd:nth-child(3){border-color:var(--ok)}.cd:nth-child(4){border-color:var(--no)}
+.cd b{font-family:var(--serif);font-weight:700}.cd span{font-size:12.5px}
+.pct,.cd b,.br .l span:last-child,.cnt i{font-variant-numeric:tabular-nums}
+svg text{font-family:var(--sans)}
+.row .n{font-weight:600}.row small{font-weight:400}
+.mut{font-size:13px;line-height:1.4}
+.fl{display:block;margin-bottom:10px}.fl span{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px;letter-spacing:.02em}.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}@media(max-width:360px){.fg{grid-template-columns:1fr}}
+.fs{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap}.fs.paid{background:var(--ok)}.fs.part{background:#c98100}.fs.due{background:var(--no)}.fs.none{background:var(--mut)}
+.cards.three{grid-template-columns:repeat(3,1fr)}.three .cd b{font-size:16px}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--bd)}
+
+.hero{text-align:center}.hero small{display:block;text-transform:none;letter-spacing:.02em;font-size:12px;line-height:1.4}.hero h1{letter-spacing:.01em}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr)}.tab{min-width:0;min-height:42px;padding:8px 2px;font-size:13px}
+.chips{justify-content:center;flex-wrap:wrap}.chip,.btn{min-height:40px}
+.bar{flex-wrap:wrap;align-items:center}
+.row .n{min-width:0;overflow-wrap:anywhere}.row>.btn,.row>.pa,.pct{flex:0 0 auto}.pct{min-width:48px;text-align:right}
+.slots{align-items:stretch}.slot{width:140px;flex-shrink:0}
+.cards{align-items:stretch}.cd{text-align:center}.cards.three{gap:6px}.three .cd{padding:10px 4px;min-width:0;overflow-wrap:anywhere}
+.fg{align-items:end}input,select{min-height:44px}
+.br .l{gap:10px}.br .l span:last-child{white-space:nowrap}
+
+.hero{background:#14284a;border-radius:0;border-bottom:4px solid var(--gold);box-shadow:none;padding:22px 18px 42px}
+.hero::before,.hero::after{display:none}
+.hero small{color:#fff;font-family:var(--serif);font-size:13px}
+.hero h1{font-size:23px;margin:10px 0 6px;color:#fff}
+.hero div{color:#e7cf7a;border-top:1px solid var(--gold);font-size:12px}
+.tabs{border-radius:8px;box-shadow:0 3px 10px rgba(20,40,74,.15)}
+.tab,.tab.on,.btn,input,select,textarea,input[type=date],.chip,.slot{border-radius:6px}
+.tab.on,.btn.pri{background:var(--prib);box-shadow:none}
+.row,.panel,.cd,.det,.sc{border-radius:8px;box-shadow:0 1px 2px rgba(20,40,74,.08)}
+.panel{padding:14px}.panel h2{color:var(--pri);border-bottom:2px solid var(--gold)}
+.cd,.cd:nth-child(n){border:1px solid var(--bd);border-top:3px solid var(--prib)}
+.av,.av.b{background:var(--prib)}.av.b{background:#8a6410}
+.fs,.tg{border-radius:4px}
+.anim>*{animation:none}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:8px 0 14px}.cal>*{padding:7px 0;border-radius:4px;font-size:13px}
+.cal .g{background:#157a52;color:#fff}.cal .r{background:#c23030;color:#fff}.cal .h{background:linear-gradient(135deg,#157a52 50%,#c23030 50%);color:#fff}
+.sc.lo{border:2px solid var(--no);background:var(--warn)}.sc.lo::after{content:"Warning: below 75%";display:block;color:var(--no);font-weight:700;font-size:12px;margin-top:4px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g3 .sc{padding:8px 2px;min-width:0}.g3 svg{max-width:100%;height:auto}
+.lg{display:flex;align-items:center;gap:4px;font-size:13px;margin-top:6px}.lg span:nth-child(2){flex:1}.lg .dot{flex:0 0 10px}.lg .bad{color:var(--no);font-weight:700}
+
+body{font-family:var(--sans);font-size:15px;line-height:1.5}
+h1,h2,.panel h2{font-family:var(--serif)}.panel h2{font-size:15px;line-height:1.35}
+button,input,select,textarea{font-family:var(--sans)}
+.tab,.btn,.chip{font-weight:600;font-size:13.5px}.mut,.row small{font-size:12.5px}.fl span{font-size:12.5px}
+.row .n{font-size:14.5px}.cd span{display:block;line-height:1.35}
+.br .f{background:#157a52}.br .f.lo{background:#c23030}
+.btn:disabled{opacity:.5}.panel,.row,.cd{border-color:var(--bd)}.row.low,.warnp{border-color:var(--no)}.mut{line-height:1.5}
+</style></head><body>
+<div class="hero"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><h1>BDS Attendance</h1><div>III BDS · Academic Year 2026–2027</div></div>
+<div class="tabs"><button class="tab on" data-t="mark">Attendance</button><button class="tab" data-t="dash">Dashboard</button><button class="tab" data-t="stu">Students</button><button class="tab" data-t="rep">Reports</button></div>
+<div class="chips" id="vb"></div>
+<div id="app"></div>
+<script>
+const T={
+1:[{t:"9–10",s:"General Medicine"},{t:"10–11",s:"Oral Pathology"},{t:"11–1",A:"General Surgery",B:"General Medicine"},{t:"2–4",s:"Clinical Postings"}],
+2:[{t:"9–10",s:"Periodontics"},{t:"10–11",s:"General Surgery"},{t:"11–12",s:"General Medicine"},{t:"12–1",A:"General Surgery",B:"General Medicine"},{t:"2–4",s:"Clinical Postings"}],
+3:[{t:"9–10",A:"Oral Pathology Lab",B:"Orthodontics Lab"},{t:"10–11",s:"Prosthodontics"},{t:"11–12",s:"Oral Pathology"},{t:"12–1",A:"Oral Pathology Lab",B:"Orthodontics Lab"},{t:"2–4",s:"Clinical Postings"}],
+4:[{t:"9–10",s:"Oral Pathology"},{t:"10–11",s:"General Surgery"},{t:"11–1",A:"Orthodontics Lab",B:"Oral Pathology Lab"},{t:"2–4",s:"Clinical Postings"}],
+5:[{t:"9–10",s:"Orthodontics"},{t:"10–11",s:"Conservative Dentistry"},{t:"11–12",s:"Oral Surgery"},{t:"12–1",s:"Oral Medicine"},{t:"2–4",s:"Clinical Postings"}],
+6:[{t:"9–10",s:"Pedodontics"},{t:"10–11",s:"Community Dentistry"},{t:"11–1",A:"General Medicine",B:"General Surgery"},{t:"2–4",s:"Clinical Postings"}]};
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let D={students:[],att:{}},tab="mark",date=ymd(new Date()),si=0,subj="All";
+try{const r=localStorage.getItem("bds-att");if(r)D=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem("bds-att",JSON.stringify(D))}catch(e){}};
+const $=document.getElementById("app");
+const subOf=(sl,st)=>sl.s||sl[st.b];
+const at=(s,dt)=>({...s,b:((D.old||{})[s.id]||{})[dt]||s.b});
+const ORDER=[];Object.keys(T).forEach(d=>T[d].forEach(x=>[x.s,x.A,x.B].forEach(n=>{if(n&&!ORDER.includes(n))ORDER.push(n)})));
+let vb="A",nb=null;
+const wn=(M,s,cur)=>{const o=(M[s.id]||{})[subOf(cur,s)];return o&&o[1]&&o[0]/o[1]<.75?`<span class="wn">⚠ ${Math.floor(o[0]*100/o[1])}% in this subject</span>`:""};
+const vis=()=>D.students.filter(s=>vb=="All"||s.b==vb);
+const lbl=x=>x.s?esc(x.s):vb=="All"?"A: "+esc(x.A)+"<br>B: "+esc(x.B):esc(x[vb]);
+const av=s=>`<div class="av ${s.b=="B"?"b":""}">${esc(s.n.split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase())}</div>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function dayOf(){return new Date(date+"T00:00:00").getDay()}
+function render(){
+document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
+const c=document.getElementById("vb");c.style.display=tab=="stu"?"none":"flex";c.innerHTML=["A","B","All"].map(x=>`<button class="chip ${vb==x?"on":""}" data-v="${x}">${x=="All"?"All batches":"Batch "+x}</button>`).join("");c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{vb=b.dataset.v;si=0;render()});
+if(tab=="mark")mark();else if(tab=="dash")dash();else if(tab=="stu")stu();else rep();}
+function mark(){
+const sl=T[dayOf()]||[];let h=`<div class="daynav"><button class="btn" id="pd" aria-label="Previous day">‹</button><div class="dn"><input type="date" id="dt" value="${date}" max="${ymd(new Date())}" aria-label="Attendance date"><span>${DAYS[dayOf()]}${date==ymd(new Date())?" · Today":""}</span></div><button class="btn" id="nd" aria-label="Next day">›</button></div>`;
+if(!sl.length){$.innerHTML=h+`<div class="off">No classes are scheduled on Sunday.</div>`;bind();return}
+if(si>=sl.length)si=0;
+h+=`<div class="slots">`+sl.map((x,i)=>`<button class="slot ${i==si?"on":""}" data-i="${i}"><b>${x.t}${(()=>{const d=(D.att[date]||{})[i]||{};return vis().length&&vis().every(s=>d[s.id]!==undefined)?" ✓":""})()}</b><small>${lbl(x)}</small></button>`).join("")+`</div>`;
+const cur=sl[si],rec=((D.att[date]||{})[si])||{};
+if(!vis().length)h+=`<div class="off">Add students in the Students tab to begin marking attendance.</div>`;
+else{const V=vis(),p=V.filter(s=>rec[s.id]===1).length,a=V.filter(s=>rec[s.id]===0).length,u=V.length-p-a,M=stats().m;
+h+=`<div class="bar sticky"><button class="btn pri" id="allp">Mark all present</button><button class="btn" id="clr">Clear all</button><span class="cnt"><i class="c1">${p} P</i><i class="c2">${a} A</i><i class="c3">${u} left</i></span></div>`;
+h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b}${cur.s?"":" · "+esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div></div>`).join("")}
+$.innerHTML=h;bind();
+$.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{si=+b.dataset.i;render()});
+const set=(id,v)=>{D.att[date]=D.att[date]||{};D.att[date][si]=D.att[date][si]||{};if(v===null)delete D.att[date][si][id];else D.att[date][si][id]=v};
+$.querySelectorAll(".pa button").forEach(b=>b.onclick=()=>{const id=b.dataset.s,v=+b.dataset.v;set(id,rec[id]===v?null:v);save();const y=scrollY;render();scrollTo(0,y)});
+const ap=document.getElementById("allp");if(ap){ap.onclick=()=>{vis().forEach(s=>{if(rec[s.id]===undefined)set(s.id,1)});save();render()};
+document.getElementById("clr").onclick=()=>{const r=(D.att[date]||{})[si];if(r)vis().forEach(s=>delete r[s.id]);save();render()}}}
+function bind(){const d=document.getElementById("dt");if(d)d.onchange=()=>{date=d.value&&d.value<=ymd(new Date())?d.value:date;si=0;render()};
+const mv=n=>{const x=new Date(date+"T00:00:00");x.setDate(x.getDate()+n);if(ymd(x)>ymd(new Date()))return;date=ymd(x);si=0;render()};const p=document.getElementById("pd"),q=document.getElementById("nd");if(p)p.onclick=()=>mv(-1);if(q)q.onclick=()=>mv(1)}
+let pf=null;
+const fmt=n=>"₹"+Number(n||0).toLocaleString("en-IN"),dm=d=>d?d.split("-").reverse().join("-"):"";
+const feeSt=s=>{const F=s.f||{},paid=(s.pay||[]).reduce((n,p)=>n+(+p.amt||0),0),tot=+F.total||0,bal=tot-paid;let st="Fee not set",cls="none";if(tot){if(bal<=0){st="Paid";cls="paid"}else if(F.due&&F.due<ymd(new Date())){st="Overdue";cls="due"}else{st=paid?"Partial":"Due";cls=paid?"part":"due"}}return{paid,tot,bal,st,cls}};
+const feeLine=s=>{const F=s.f||{},f=feeSt(s);return `${F.roll?"Roll "+esc(F.roll)+" · ":""}Batch ${s.b} · <span class="fs ${f.cls}">${f.st}</span>`};
+const copyTxt=async(t,b)=>{try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.textContent="Copy not allowed"}};
+const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+function profile(s){
+s.f=s.f||{};s.pay=s.pay||[];const F=s.f,f=feeSt(s);
+const inp=(k,l,t)=>`<label class="fl"><span>${l}</span><input data-k="${k}" type="${t||"text"}" value="${esc(F[k]||"")}"></label>`;
+const pk=(k,l,o)=>`<label class="fl"><span>${l}</span><select data-k="${k}"><option value="">Select</option>${o.map(x=>`<option ${F[k]==x?"selected":""}>${x}</option>`).join("")}</select></label>`;
+const pays=s.pay.slice().sort((a,b)=>a.date<b.date?1:-1);
+$.innerHTML=`<button class="btn" id="pb">‹ Back to students</button>
+<div class="panel" style="margin-top:10px"><div class="flex">${av(s)}<div style="flex:1"><b style="font-size:18px">${esc(s.n)}</b><div class="mut">Batch ${s.b}${F.roll?" · Roll "+esc(F.roll):""}</div></div><span class="fs ${f.cls}">${f.st}</span></div></div>
+<div class="panel"><h2>Student details</h2><label class="fl"><span>Full name</span><input data-k="_n" value="${esc(s.n)}"></label><div class="fg">${inp("roll","Roll / admission no.")}${inp("dob","Date of birth","date")}${pk("gender","Gender",["Male","Female","Other"])}${pk("blood","Blood group",["A+","A-","B+","B-","AB+","AB-","O+","O-"])}${inp("phone","Student phone","tel")}${inp("email","Email","email")}</div><label class="fl"><span>Address</span><textarea data-k="addr" rows="2">${esc(F.addr||"")}</textarea></label></div>
+<div class="panel"><h2>Parent / guardian details</h2><div class="fg">${inp("father","Father name")}${inp("mother","Mother name")}${inp("pphone","Parent phone","tel")}${inp("occ","Parent occupation")}</div>${inp("ephone","Emergency contact number","tel")}</div>
+<div class="panel"><h2>Fee details</h2><div class="cards three"><div class="cd"><b>${fmt(f.tot)}</b><span>Total fee</span></div><div class="cd"><b>${fmt(f.paid)}</b><span>Paid</span></div><div class="cd"><b style="color:${f.bal>0?"var(--no)":"inherit"}">${fmt(Math.max(0,f.bal))}</b><span>Balance</span></div></div><div class="fg">${inp("total","Total fee amount (₹)","number")}${inp("due","Fee due date","date")}</div></div>
+<div class="panel"><h2>Payment history</h2>${pays.length?pays.map(p=>`<div class="pay"><div><b>${fmt(p.amt)}</b><div class="mut">${dm(p.date)} · ${esc(p.mode||"")}${p.rcpt?" · Receipt "+esc(p.rcpt):""}${p.note?" · "+esc(p.note):""}</div></div><button class="btn" data-dp="${p.id}" aria-label="Delete payment">✕</button></div>`).join(""):`<div class="mut">No payments recorded yet</div>`}
+<h2 style="margin-top:14px">Add payment</h2><div class="fg"><label class="fl"><span>Payment date</span><input id="pdt" type="date" value="${ymd(new Date())}"></label><label class="fl"><span>Amount paid (₹)</span><input id="pam" type="number" inputmode="decimal"></label><label class="fl"><span>Mode</span><select id="pmo"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option><option>Cheque</option></select></label><label class="fl"><span>Receipt no.</span><input id="prc"></label></div><label class="fl"><span>Note</span><input id="pnt"></label><div class="mut" id="pmsg" style="color:var(--no);margin-bottom:6px"></div><button class="btn pri" id="pay">Add payment</button></div>`;
+$.querySelectorAll("[data-k]").forEach(e=>{e.oninput=()=>{if(e.dataset.k=="_n")s.n=e.value.trim()||s.n;else F[e.dataset.k]=e.value;save()};e.onchange=()=>{if(e.dataset.k=="total"||e.dataset.k=="due"||e.dataset.k=="_n"){const y=scrollY,keep=["pdt","pam","pmo","prc","pnt"].map(i=>[i,document.getElementById(i).value]);render();keep.forEach(([i,v])=>document.getElementById(i).value=v);scrollTo(0,y)}}});
+document.getElementById("pb").onclick=()=>{pf=null;render();scrollTo(0,0)};
+document.getElementById("pay").onclick=()=>{const d=document.getElementById("pdt").value,a=+document.getElementById("pam").value;if(!d||!(a>0)){document.getElementById("pmsg").textContent="Enter a date and an amount greater than 0.";return}s.pay.push({id:"p"+Date.now(),date:d,amt:a,mode:document.getElementById("pmo").value,rcpt:document.getElementById("prc").value.trim(),note:document.getElementById("pnt").value.trim()});save();render()};
+$.querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>{if(b.dataset.c){s.pay=s.pay.filter(p=>p.id!=b.dataset.dp);save();render()}else{b.dataset.c=1;b.textContent="Sure?"}})}
+let adding=false;
+function addForm(){
+const i=(k,l,t)=>`<label class="fl"><span>${l}</span><input data-a="${k}" type="${t||"text"}"></label>`;
+const o=(k,l,v)=>`<label class="fl"><span>${l}</span><select data-a="${k}">${v.map(x=>`<option value="${x[0]}">${x[1]||x[0]}</option>`).join("")}</select></label>`;
+const p=(t,x)=>`<div class="panel"><h2>${t}</h2>${x}</div>`;
+$.innerHTML=`<button class="btn" id="ac" style="margin-bottom:10px">‹ Cancel</button>`+
+p("Student details",i("n","Full name (required)")+`<div class="fg">${o("b","Batch (required)",[["","Select"],["A"],["B"]])}${i("roll","Roll / admission no.")}${i("dob","Date of birth","date")}${o("gender","Gender",[["","Select"],["Male"],["Female"],["Other"]])}${o("blood","Blood group",[["","Select"],..."A+ A- B+ B- AB+ AB- O+ O-".split(" ").map(x=>[x])])}${i("phone","Student phone","tel")}</div>`+i("email","Email","email")+i("addr","Address"))+
+p("Parent / guardian",`<div class="fg">${i("father","Father name")}${i("mother","Mother name")}${i("pphone","Parent phone","tel")}${i("occ","Parent occupation")}</div>`+i("ephone","Emergency contact","tel"))+
+p("Fee and payment",`<div class="fg">${i("total","Total fee (₹)","number")}${i("due","Fee due date","date")}${i("amt","Amount paid now (₹)","number")}${i("date","Payment date","date")}${o("mode","Payment mode",[["Cash"],["UPI"],["Card"],["Bank transfer"],["Cheque"]])}${i("rcpt","Receipt no.")}</div>`)+
+`<div class="mut" id="am" role="alert" style="color:var(--no);margin-bottom:6px"></div><button class="btn pri" id="as" style="width:100%">Save student record</button>`;
+document.getElementById("ac").onclick=()=>{adding=false;render()};
+document.getElementById("as").onclick=()=>{const v={};$.querySelectorAll("[data-a]").forEach(e=>v[e.dataset.a]=e.value.trim());
+const{n,b,amt,date:d,mode,rcpt,...f}=v;
+if(!n||!b){document.getElementById("am").textContent="Enter the full name and choose a batch.";return}
+const id="s"+Date.now();D.students.push({id,n,b,f,pay:+amt>0?[{id:"p"+Date.now(),date:d||ymd(new Date()),amt:+amt,mode,rcpt,note:""}]:[]});
+save();adding=false;vb=b;pf=id;render();scrollTo(0,0)}}
+function stu(){
+if(adding){addForm();return}
+if(pf){const s=D.students.find(x=>x.id==pf);if(s){profile(s);return}pf=null}
+$.innerHTML=`<button class="btn pri" id="nw" style="width:100%;margin-bottom:10px">Register new student</button><details style="margin-bottom:10px"><summary class="mut">Quick registration (names only)</summary><div class="mut" style="margin:6px 0">Choose a batch, then enter student names, one per line.</div><div class="chips" id="nb"><button class="chip ${nb=="A"?"on":""}" data-nb="A">Batch A</button><button class="chip ${nb=="B"?"on":""}" data-nb="B">Batch B</button></div><div class="mut" id="nm" style="color:var(--no);margin-bottom:6px"></div><textarea id="ta" rows="5" placeholder="Anusha Reddy&#10;Ravi Kumar"></textarea><div class="bar"><button class="btn pri" id="add">Add students</button></div></details>`+
+(D.students.length?D.students.map(s=>`<div class="row">${av(s)}<div class="n" data-p="${s.id}" style="cursor:pointer">${esc(s.n)}<small>${feeLine(s)}</small></div><button class="btn" data-b="${s.id}">Batch ${s.b}</button><button class="btn" data-x="${s.id}" aria-label="Remove">✕</button></div>`).join(""):`<div class="off">No students have been added yet.</div>`)+`${(()=>{let T=0,P=0;D.students.forEach(s=>{const f=feeSt(s);T+=f.tot;P+=f.bal>0?f.bal:0});return `<div class="panel" style="margin-top:12px"><h2>Fee summary</h2><div class="cards"><div class="cd"><b>${D.students.length}</b><span>Students</span></div><div class="cd"><b>${fmt(T)}</b><span>Total fee</span></div><div class="cd"><b>${fmt(T-P)}</b><span>Collected</span></div><div class="cd"><b>${fmt(P)}</b><span>Pending</span></div></div><div class="mut" style="margin-bottom:6px">Tap a student name above to open their full profile.</div><div class="bar"><button class="btn" id="db">Copy student list (CSV)</button><button class="btn" id="dbp">Copy payments (CSV)</button></div></div>`})()}<div class="panel" style="margin-top:12px"><h2>Backup</h2><div class="mut" style="margin-bottom:6px">Data is saved only in this browser. Copy a backup to keep it safe or move it to another device.</div><div class="bar"><button class="btn" id="bk">Copy backup</button><button class="btn" id="rs">Restore</button></div><textarea id="bt" rows="3" style="display:none" placeholder="Paste backup here, then tap Restore again"></textarea></div>`;
+$.querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>{nb=b.dataset.nb;$.querySelectorAll("[data-nb]").forEach(x=>x.classList.toggle("on",x==b));document.getElementById("nm").textContent=""});
+document.getElementById("nw").onclick=()=>{adding=true;render();scrollTo(0,0)};
+document.getElementById("add").onclick=()=>{const names=document.getElementById("ta").value.split("\n").map(l=>l.trim()).filter(Boolean);if(!nb){document.getElementById("nm").textContent="Please choose Batch A or Batch B first.";return}if(!names.length)return;names.forEach(n=>D.students.push({id:"s"+Date.now()+Math.random().toString(36).slice(2,6),n:n,b:nb}));vb=nb;save();render()};
+$.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent="Change batch?";return}const s=D.students.find(x=>x.id==b.dataset.b);D.old=D.old||{};const o=D.old[s.id]=D.old[s.id]||{};Object.keys(D.att).forEach(dt=>{if(!o[dt]&&Object.values(D.att[dt]).some(x=>x[s.id]!==undefined))o[dt]=s.b});s.b=s.b=="A"?"B":"A";save();render()});
+$.querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{pf=e.dataset.p;render();scrollTo(0,0)});
+document.getElementById("db").onclick=e=>{const H="Name,Batch,Roll no,DOB,Gender,Blood group,Phone,Email,Address,Father,Mother,Parent phone,Parent occupation,Emergency contact,Total fee,Fee due date,Paid,Balance,Fee status";copyTxt(H+"\n"+D.students.map(s=>{const F=s.f||{},f=feeSt(s);return [s.n,s.b,F.roll,F.dob,F.gender,F.blood,F.phone,F.email,F.addr,F.father,F.mother,F.pphone,F.occ,F.ephone,f.tot,F.due,f.paid,f.bal,f.st].map(q).join(",")}).join("\n"),e.target)};
+document.getElementById("dbp").onclick=e=>{const r=[];D.students.forEach(s=>(s.pay||[]).forEach(p=>r.push([s.n,s.b,p.date,p.amt,p.mode,p.rcpt,p.note].map(q).join(","))));copyTxt("Name,Batch,Payment date,Amount,Mode,Receipt no,Note\n"+r.join("\n"),e.target)};
+document.getElementById("bk").onclick=async e=>{try{await navigator.clipboard.writeText(JSON.stringify(D));e.target.textContent="Copied"}catch(x){e.target.textContent="Copy not allowed"}};
+document.getElementById("rs").onclick=e=>{const t=document.getElementById("bt");if(t.style.display=="none"){t.style.display="block";return}try{const o=JSON.parse(t.value);if(!Array.isArray(o.students)||typeof o.att!="object")throw 0;D=o;save();render()}catch(x){e.target.textContent="Invalid backup"}};
+$.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(b.dataset.c){D.students=D.students.filter(x=>x.id!=b.dataset.x);Object.values(D.att).forEach(d=>Object.values(d).forEach(r=>delete r[b.dataset.x]));save();render()}else{b.dataset.c=1;b.textContent="Delete?"}})}
+function stats(){const all=new Set(),m={};
+D.students.forEach(s=>m[s.id]={});
+Object.entries(D.att).forEach(([dt,slots])=>{const dow=new Date(dt+"T00:00:00").getDay();Object.entries(slots).forEach(([i,r])=>{const sl=(T[dow]||[])[i];if(!sl)return;Object.entries(r).forEach(([id,v])=>{const s=D.students.find(x=>x.id==id);if(!s)return;const sb=subOf(sl,at(s,dt));all.add(sb);const o=m[id][sb]=m[id][sb]||[0,0];o[1]++;if(v)o[0]++})})});
+return{subs:[...all].sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)),m}}
+function rep(){
+const S=stats(),m=S.m,subs=S.subs.filter(k=>vis().some(s=>m[s.id][k]));
+if(!subs.length){$.innerHTML=`<div class="off">No attendance marked yet</div>`;return}
+if(subj!="All"&&!subs.includes(subj))subj="All";
+const get=id=>{let a=0,t=0;Object.entries(m[id]).forEach(([k,v])=>{if(subj=="All"||k==subj){a+=v[0];t+=v[1]}});return[a,t]};
+const rows=vis().map(s=>{const[a,t]=get(s.id);return{s,a,t,p:t?Math.floor(a*100/t):null}});
+$.innerHTML=`<select id="sf"><option>All</option>${subs.map(x=>`<option ${x==subj?"selected":""}>${esc(x)}</option>`).join("")}</select><div class="bar"><button class="btn" id="cp">Copy as CSV</button><span class="mut" style="align-self:center">Students below 75% are highlighted.</span></div>`+
+rows.map(r=>`<div class="row ${r.p!==null&&r.p<75?"low":""}">${av(r.s)}<div class="n">${esc(r.s.n)}<small>Batch ${r.s.b} · ${r.a} of ${r.t} classes attended</small></div><div class="pct">${r.p===null?"–":r.p+"%"}</div></div>`).join("");
+document.getElementById("sf").onchange=e=>{subj=e.target.value;render()};
+document.getElementById("cp").onclick=async e=>{const csv="Name,Batch,Attended,Held,Percent\n"+rows.map(r=>`${q(r.s.n)},${r.s.b},${r.a},${r.t},${r.p??""}`).join("\n");try{await navigator.clipboard.writeText(csv);e.target.textContent="Copied"}catch(x){e.target.textContent="Copy not allowed"}}}
+function dayReport(dt){const L=T[new Date(dt+"T00:00:00").getDay()]||[];let o="";
+Object.entries(D.att[dt]||{}).forEach(([i,x])=>{const sl=L[i];if(!sl)return;["A","B"].forEach(b=>{const S=D.students.filter(s=>at(s,dt).b==b&&x[s.id]!==undefined);if(!S.length)return;const ab=S.filter(s=>!x[s.id]);o+=`\n\n${sl.t} | ${sl.s||sl[b]} | Batch ${b}\nPresent: ${S.length-ab.length} of ${S.length}\nAbsent: ${ab.map(s=>s.n).join(", ")||"None"}`})});
+return o&&`*Tirumala Institute of Dental Sciences & Research Centre*\n*III BDS Daily Attendance Report*\nDate: ${dm(dt)}${o}`}
+const copyRep=async(t,w)=>{try{await navigator.clipboard.writeText(t);w.textContent="Report copied. Open WhatsApp, press and hold the message box, then tap Paste."}catch(e){w.textContent="Copy is not allowed in this browser. Open the site in Chrome."}};
+const _rep=rep;rep=()=>{_rep();$.insertAdjacentHTML("afterbegin",`<div class="panel"><h2>Daily report</h2><label class="fl"><span>Report date</span><input type="date" id="rd" value="${date}"></label><button class="btn pri" id="wa" style="width:100%">Share report</button><button class="btn" id="wc" style="width:100%;margin-top:8px">Copy report</button><div class="mut" id="wm" role="status"></div></div>`);
+document.getElementById("wc").onclick=()=>{const t=dayReport(document.getElementById("rd").value),w=document.getElementById("wm");if(t)copyRep(t,w);else w.textContent="No attendance is marked for this date."};
+document.getElementById("wa").onclick=()=>{const t=dayReport(document.getElementById("rd").value);if(!t){document.getElementById("wm").textContent="No attendance is marked for this date.";return}const w=document.getElementById("wm");if(navigator.share)navigator.share({text:t}).catch(e=>{if(e.name!="AbortError")copyRep(t,w)});else copyRep(t,w)}};
+let sel=null;
+function donut(a,t,sz){const C=2*Math.PI*40,p=t?a/t:0;return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" role="img" aria-label="Attendance ${t?Math.floor(p*100+1e-9):0} percent"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--no)" stroke-width="16" opacity="${t?1:.25}"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--ok)" stroke-width="16" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="var(--tx)">${t?Math.floor(p*100+1e-9)+"%":"–"}</text></svg>`}
+const bar=(l,a,t)=>{const p=t?Math.floor(a*100/t):0;return `<div class="br"><div class="l"><span>${esc(l)}</span><span>${a}/${t} · ${t?p+"%":"–"}</span></div><div class="t"><div class="f ${t&&p<75?"lo":""}" style="width:${p}%"></div></div></div>`};
+function detail(r,m){
+Object.values(T).forEach(d=>d.forEach(x=>{const k=subOf(x,r.s);m[r.s.id][k]=m[r.s.id][k]||[0,0]}));
+const ks=Object.keys(m[r.s.id]).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+const pc=(a,t)=>t?Math.floor(a*100/t):null;
+$.innerHTML=`<button class="btn" id="bk2">‹ Back to students</button>
+<div class="panel" style="margin-top:10px"><div class="flex">${av(r.s)}<div><b style="font-size:18px">${esc(r.s.n)}</b><div class="mut">Batch ${r.s.b}</div></div></div></div>
+<div class="cards"><div class="cd"><b>${r.t}</b><span>Classes marked</span></div><div class="cd"><b>${r.a}</b><span>Present</span></div><div class="cd"><b>${r.t-r.a}</b><span>Absent</span></div><div class="cd"><b style="color:${r.p!==null&&r.p<75?"var(--no)":"inherit"}">${r.p===null?"–":r.p+"%"}</b><span>Overall attendance</span></div></div>
+${(()=>{const w=ks.filter(k=>{const o=m[r.s.id][k];return o[1]&&o[0]/o[1]<.75});return w.length?`<div class="panel warnp"><h2>Below 75%</h2>${w.map(k=>{const[a,t]=m[r.s.id][k];return `<div class="br"><div class="l"><b>${esc(k)}</b><span>${Math.floor(a*100/t)}%</span></div><div class="mut">Attend the next ${3*t-4*a} class${3*t-4*a==1?"":"es"} in a row to reach 75%</div></div>`}).join("")}</div>`:r.t?`<div class="panel okp">All subjects are at 75% or above.</div>`:""})()}
+<div class="panel"><h2>Overall attendance</h2><div class="flex">${donut(r.a,r.t,110)}<div><div><span class="dot" style="background:var(--ok)"></span>Present: ${r.a}</div><div><span class="dot" style="background:var(--no)"></span>Absent: ${r.t-r.a}</div></div></div></div>
+<div class="panel"><h2>Subject-wise attendance</h2>${ks.length?`<div class="sg">${ks.map(k=>{const[a,t]=m[r.s.id][k],p=pc(a,t);return `<div class="sc ${p!==null&&p<75?"lo":""}">${donut(a,t,84)}<b>${esc(k)}</b><span>${a} of ${t} attended</span></div>`}).join("")}</div>`:`<div class="mut">No classes marked for this student yet</div>`}</div>`;
+const days=Object.keys(D.att).sort().reverse().map(dt=>{const L=T[new Date(dt+"T00:00:00").getDay()]||[];const e=Object.entries(D.att[dt]).filter(([i,x])=>L[i]&&x[r.s.id]!==undefined).map(([i,x])=>`<div class="pay"><div>${esc(subOf(L[i],at(r.s,dt)))}<div class="mut">${L[i].t}</div></div><span class="fs ${x[r.s.id]?"paid":"due"}">${x[r.s.id]?"Present":"Absent"}</span></div>`);return e.length?`<details><summary style="padding:10px 0"><b>${dm(dt)}</b></summary>${e.join("")}</details>`:""}).join("");
+$.insertAdjacentHTML("beforeend",`<div class="panel"><h2>Date-wise attendance</h2>${days||`<div class="mut">No classes marked yet</div>`}</div>`);
+$.querySelector(".cards").insertAdjacentHTML("afterend",`<div class="panel"><h2>Attendance calendar</h2><select id="cs" aria-label="Subject"><option value="">All subjects</option>${ks.map(k=>`<option>${esc(k)}</option>`).join("")}</select><div class="mut" style="margin:8px 0">Green: present. Red: absent. Half and half: present for some classes only.</div><div id="cal"></div></div>`);
+const cal=()=>{const f=document.getElementById("cs").value,M={};Object.keys(D.att).sort().reverse().forEach(dt=>{const L=T[new Date(dt+"T00:00:00").getDay()]||[];const v=Object.entries(D.att[dt]).filter(([i,x])=>L[i]&&x[r.s.id]!==undefined&&(!f||subOf(L[i],at(r.s,dt))==f)).map(([i,x])=>x[r.s.id]);if(v.length)(M[dt.slice(0,7)]=M[dt.slice(0,7)]||{})[+dt.slice(8)]=v.every(a=>a)?"g":v.some(a=>a)?"h":"r"});
+document.getElementById("cal").innerHTML=Object.entries(M).map(([k,d])=>{const[y,mo]=k.split("-").map(Number);let c="SMTWTFS".split("").map(a=>`<b>${a}</b>`).join("")+"<span></span>".repeat(new Date(y,mo-1,1).getDay());for(let n=1;n<=new Date(y,mo,0).getDate();n++)c+=`<span class="${d[n]||""}"${d[n]?` aria-label="${n} ${d[n]=="g"?"present":d[n]=="r"?"absent":"partly present"}"`:""}>${n}</span>`;return `<b>${new Date(y,mo-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"})}</b><div class="cal">${c}</div>`}).join("")||`<div class="mut">No classes marked yet</div>`};
+document.getElementById("cs").onchange=cal;cal();
+const G=[["Theory",k=>!/ Lab$|Postings/.test(k)],["Labs",k=>/ Lab$/.test(k)],["Postings",k=>/Postings/.test(k)]];
+const C=["#009a44","#a413c4","#ff9933","#9e2f35","#2b2bd1","#00838f","#c2185b","#5d4037","#455a64","#827717","#1565c0"];
+const pie=(title,keys)=>{const d=keys.map((k,i)=>({k,c:C[i%C.length],a:m[r.s.id][k][0],t:m[r.s.id][k][1]})),sum=d.reduce((n,x)=>n+x.a,0);let at=-Math.PI/2,sl="",tx="";
+d.filter(x=>x.a).forEach(x=>{const f=x.a/sum,to=at+f*2*Math.PI,pt=(g,R)=>[100+R*Math.cos(g),100+R*Math.sin(g)];
+sl+=f==1?`<circle cx="100" cy="100" r="98" fill="${x.c}"/>`:`<path d="M100 100L${pt(at,98)}A98 98 0 ${f>.5?1:0} 1 ${pt(to,98)}Z" fill="${x.c}"/>`;
+const[a,b]=pt((at+to)/2,f==1?0:66);if(f>=.06)tx+=`<text x="${a}" y="${b+4}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">${(f*100).toFixed(1)}%</text>`;at=to});
+return `<div class="panel"><h2>${title}</h2>${sum?`<svg viewBox="0 0 200 200" role="img" aria-label="${title}" style="display:block;width:100%;max-width:240px;margin:auto">${sl}${tx}</svg>`:`<div class="mut">No classes attended yet</div>`}${d.map(x=>`<div class="lg"><span class="dot" style="background:${x.c}"></span><span>${esc(x.k)}</span><span class="${x.t&&x.a/x.t<.75?"bad":""}">${x.t?`${x.a}/${x.t} (${Math.floor(x.a*100/x.t)}%)`:"–"}</span></div>`).join("")}</div>`};
+$.querySelector(".cards").insertAdjacentHTML("afterend",pie("Theory attendance",ks.filter(k=>!/ Lab$|Postings/.test(k)))+pie("Lab attendance",ks.filter(k=>/ Lab$/.test(k)))+pie("Clinical postings attendance",ks.filter(k=>/Postings/.test(k))));
+document.getElementById("bk2").onclick=()=>{sel=null;render();scrollTo(0,0)}}
+function dash(){
+if(!vis().length){$.innerHTML=`<div class="off">Add students in the Students tab to see the dashboard.</div>`;return}
+const{subs,m}=stats();let pa=0,pt=0;const st={};
+vis().forEach(s=>Object.entries(m[s.id]).forEach(([k,v])=>{pa+=v[0];pt+=v[1];const o=st[k]=st[k]||[0,0];o[0]+=v[0];o[1]+=v[1]}));
+const ids=new Set(vis().map(s=>s.id));const held=Object.values(D.att).reduce((n,s)=>n+Object.values(s).filter(r=>Object.keys(r).some(k=>ids.has(k))).length,0);
+const rows=vis().map(s=>{let a=0,t=0;Object.values(m[s.id]).forEach(v=>{a+=v[0];t+=v[1]});return{s,a,t,p:t?Math.floor(a*100/t):null}});
+const low=rows.filter(r=>r.p!==null&&r.p<75).length;
+if(sel){const r=rows.find(x=>x.s.id==sel);if(r){detail(r,m);return}sel=null}
+let h=`<div class="cards"><div class="cd"><b>${vis().length}</b><span>Students</span></div><div class="cd"><b>${held}</b><span>Class sessions marked</span></div><div class="cd" style="grid-column:1/-1"><b style="color:${low?"var(--no)":"inherit"}">${low}</b><span>Students below 75%</span></div></div>`;
+const al=rows.map(r=>({r,l:Object.keys(m[r.s.id]).filter(k=>{const o=m[r.s.id][k];return o[1]&&o[0]/o[1]<.75}).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))})).filter(x=>x.l.length);
+h+=al.length?`<div class="panel warnp"><h2>Attendance alerts</h2><div class="mut" style="margin-bottom:6px">Subjects below 75%. Tap a student for details.</div>${al.map(x=>`<div class="al sr" data-id="${x.r.s.id}"><b>${esc(x.r.s.n)}</b>${x.l.map(k=>{const o=m[x.r.s.id][k];return `<span class="tg">${esc(k)} · ${Math.floor(o[0]*100/o[1])}%</span>`}).join("")}</div>`).join("")}</div>`:pt?`<div class="panel okp">All subjects are at 75% or above.</div>`:"";
+h+=`<div class="panel"><h2>Subject-wise attendance</h2>${subs.filter(k=>st[k]).length?subs.filter(k=>st[k]).map(k=>bar(k,st[k][0],st[k][1])).join(""):`<div class="mut">No attendance marked yet</div>`}</div>`;
+h+=`<div class="panel"><h2>Student register</h2><div class="mut" style="margin-bottom:6px">Select a student to view the full attendance record.</div>`;
+h+=rows.map(r=>{let x=`<div class="row sr ${r.p!==null&&r.p<75?"low":""}" data-id="${r.s.id}">${av(r.s)}<div class="n">${esc(r.s.n)}<small>Batch ${r.s.b} · ${r.a} present · ${r.t-r.a} absent</small></div><div class="pct">${r.p===null?"–":r.p+"%"}</div></div>`;
+if(sel==r.s.id){const ks=Object.keys(m[r.s.id]).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));x+=`<div class="det"><div class="flex">${donut(r.a,r.t,90)}<div class="mut">${r.a} of ${r.t} classes attended</div></div>${ks.length?ks.map(k=>bar(k,m[r.s.id][k][0],m[r.s.id][k][1])).join(""):`<div class="mut">No classes marked for this student yet</div>`}</div>`}return x}).join("")+`</div>`;
+$.innerHTML=h;$.querySelector(".cards").after($.lastElementChild);
+$.querySelectorAll(".sr").forEach(e=>e.onclick=()=>{sel=e.dataset.id;render();scrollTo(0,0)})}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;$.classList.remove("anim");void $.offsetWidth;$.classList.add("anim");render()});
+render();
+</script></body></html>
