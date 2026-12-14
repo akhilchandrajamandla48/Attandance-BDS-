@@ -305,6 +305,42 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .hero .hero-title:after{content:none}
 @media(max-width:430px){.hero .hero-title{font-size:30px;margin:10px auto 12px}}
 
+
+/* Subject-wise attendance calculator */
+.calculator-panel{border:1px solid #d9e2ed;background:linear-gradient(180deg,#fff,#fbfcfe)}
+.calc-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.calc-heading h2{margin-bottom:4px}
+.calc-heading p{margin:0 0 10px;color:#718096;font-size:11px}
+.calc-student{display:flex;flex-direction:column;gap:4px;min-width:min(100%,205px)}
+.calc-student span{color:#60728a;font-size:10px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
+.calc-student select{width:100%;min-height:42px;padding:8px 10px;font-size:12px}
+.calc-legend{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 13px;color:#68788e;font-size:10px;font-weight:700}
+.calc-legend span{display:inline-flex;align-items:center;gap:5px}
+.calc-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.good-dot{background:#16845b}.warn-dot{background:#c28c27}.bad-dot{background:#bd4148}
+.calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calc-subject{min-width:0;padding:13px;border:1px solid #e1e7ef;border-radius:13px;background:#fff;box-shadow:0 2px 8px rgba(25,48,76,.035)}
+.calc-subject-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calc-subject h3{margin:0;color:#203a5b;font-family:Merriweather,Georgia,serif;font-size:13px;line-height:1.45}
+.calc-status{flex:none;padding:4px 7px;border-radius:20px;font-size:11px;font-weight:850}
+.calc-status.good{background:#e8f6ef;color:#16845b}.calc-status.caution{background:#fff5df;color:#956b16}.calc-status.danger{background:#fff0ef;color:#bd4148}
+.calc-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.calc-metrics>div{padding:7px 5px;border-radius:9px;background:#f4f7fa;text-align:center;min-width:0}
+.calc-metrics b{display:block;color:#203a5b;font-size:17px;line-height:1.25}
+.calc-metrics span{display:block;margin-top:2px;color:#718096;font-size:9px;font-weight:700}
+.calc-targets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.calc-targets>div{padding:8px;border:1px solid #e7ebf1;border-radius:9px;min-width:0}
+.calc-targets span{display:block;color:#718096;font-size:9px;font-weight:700;line-height:1.35}
+.calc-targets strong{display:block;margin-top:3px;color:#17365d;font-size:11px;line-height:1.4}
+.calc-sim{display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:#52647b;font-size:10px;font-weight:700}
+.calc-sim input{width:48px;min-height:34px;padding:5px 6px;text-align:center;font-size:14px;font-weight:800}
+.calc-sim output{margin-left:auto;padding:5px 8px;border-radius:8px;background:#edf5f1;color:#16845b;font-size:13px;font-weight:900}
+.calc-sim output.caution{background:#fff5df;color:#956b16}.calc-sim output.danger{background:#fff0ef;color:#bd4148}
+.calc-sim-note{margin-top:5px;color:#8793a3;font-size:9px}
+.calc-footnote{margin:12px 0 0;color:#7b8797;font-size:10px;line-height:1.5}
+.calc-empty{padding:16px;border:1px dashed #d2dce8;border-radius:11px;color:#718096;font-size:12px;text-align:center}
+@media(max-width:520px){.calc-grid{grid-template-columns:1fr}.calc-heading{display:block}.calc-student{margin-top:8px}.calc-subject{padding:12px}}
+
 </style></head><body>
 <div class="hero"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><h1 class="hero-title">BDS Attendance</h1><div>III BDS · Academic Year 2026–2027</div></div>
 <div class="tabs"><button class="tab on" data-t="mark">Attendance</button><button class="tab" data-t="dash">Dashboard</button><button class="tab" data-t="stu">Students</button><button class="tab" data-t="rep">Reports</button></div>
@@ -434,7 +470,32 @@ const copyRep=async(t,w)=>{try{await navigator.clipboard.writeText(t);w.textCont
 const _rep=rep;rep=()=>{_rep();$.insertAdjacentHTML("afterbegin",`<div class="panel"><h2>Daily report</h2><label class="fl"><span>Report date</span><input type="date" id="rd" value="${date}"></label><button class="btn pri" id="wa" style="width:100%">Share report</button><button class="btn" id="wc" style="width:100%;margin-top:8px">Copy report</button><div class="mut" id="wm" role="status"></div></div>`);
 document.getElementById("wc").onclick=()=>{const t=dayReport(document.getElementById("rd").value),w=document.getElementById("wm");if(t)copyRep(t,w);else w.textContent="No attendance is marked for this date."};
 document.getElementById("wa").onclick=()=>{const t=dayReport(document.getElementById("rd").value);if(!t){document.getElementById("wm").textContent="No attendance is marked for this date.";return}const w=document.getElementById("wm");if(navigator.share)navigator.share({text:t}).catch(e=>{if(e.name!="AbortError")copyRep(t,w)});else copyRep(t,w)}};
-let sel=null;
+let sel=null,calcStudentId=null;
+
+function calcPanel(m){
+ const students=vis();
+ if(!students.length)return '';
+ let chosen=students.find(s=>s.id==calcStudentId)||students[0];calcStudentId=chosen.id;
+ const entries=Object.entries(m[chosen.id]||{}).filter(([k,v])=>v&&v[1]>0).sort((a,b)=>{const ai=ORDER.indexOf(a[0]),bi=ORDER.indexOf(b[0]);return (ai<0?999:ai)-(bi<0?999:bi)||a[0].localeCompare(b[0])});
+ const options=students.map(s=>`<option value="${esc(s.id)}" ${s.id==chosen.id?'selected':''}>${esc(s.n)} · Batch ${esc(s.b)}</option>`).join('');
+ let body=entries.length?entries.map(([name,v],i)=>{
+  const a=v[0],t=v[1],missed=t-a,p=a/t*100,need=p>=75?0:Math.max(0,Math.ceil(3*t-4*a-1e-9)),can=p<75?0:Math.max(0,Math.floor((4*a-3*t)/3+1e-9));
+  return `<article class="calc-subject"><div class="calc-subject-top"><h3>${esc(name)}</h3><span class="calc-status ${p<75?'danger':p<85?'caution':'good'}">${p.toFixed(1)}%</span></div><div class="calc-metrics"><div><b>${a}</b><span>Attended</span></div><div><b>${missed}</b><span>Missed</span></div><div><b>${t}</b><span>Classes marked</span></div></div><div class="calc-targets"><div><span>To reach 75%</span><strong>${need===0?'Target reached':`Attend ${need} in a row`}</strong></div><div><span>Can miss and stay ≥75%</span><strong>${can} ${can===1?'class':'classes'}</strong></div></div><div class="calc-sim"><label for="calcMiss${i}">If I miss the next</label><input id="calcMiss${i}" type="number" min="0" max="9999" step="1" value="3" inputmode="numeric" data-calc-input="${i}"><span>classes:</span><output data-calc-output="${i}" class="${(a/(t+3))<.75?'danger':''}">${(a/(t+3)*100).toFixed(1)}%</output></div><div class="calc-sim-note" data-calc-note="${i}">Projected attendance after 3 additional absences.</div></article>`;
+ }).join(''):`<div class="calc-empty">No attendance has been marked for this student yet. Mark a few classes to see subject-wise calculations.</div>`;
+ return `<section class="panel calculator-panel"><div class="calc-heading"><div><h2>Attendance Calculator</h2><p>Subject-wise attendance, 75% target and absence planning.</p></div><label class="calc-student"><span>Student</span><select id="calcStudent">${options}</select></label></div><div class="calc-legend"><span><i class="good-dot"></i> 85% and above</span><span><i class="warn-dot"></i> 75–84%</span><span><i class="bad-dot"></i> Below 75%</span></div><div class="calc-grid">${body}</div><p class="calc-footnote">Calculations use attendance entries already marked in this app, including additional classes. “Attend in a row” assumes every upcoming class in that subject is attended. Projections assume the selected number of upcoming classes are all missed.</p></section>`;
+}
+
+function bindCalculator(m){
+ const student=document.getElementById('calcStudent');
+ if(student)student.onchange=e=>{calcStudentId=e.target.value;render()};
+ document.querySelectorAll('[data-calc-input]').forEach(input=>input.addEventListener('input',()=>{
+  const i=input.dataset.calcInput,sub=(m[calcStudentId]||{}),entry=Object.entries(sub).filter(([k,v])=>v&&v[1]>0).sort((a,b)=>{const ai=ORDER.indexOf(a[0]),bi=ORDER.indexOf(b[0]);return (ai<0?999:ai)-(bi<0?999:bi)||a[0].localeCompare(b[0])})[Number(i)];
+  if(!entry)return;const a=entry[1][0],t=entry[1][1],raw=input.value===''?0:Number(input.value),n=Math.max(0,Math.min(9999,Number.isFinite(raw)?Math.floor(raw):0));
+  const pct=a/(t+n)*100,out=document.querySelector(`[data-calc-output="${i}"]`),note=document.querySelector(`[data-calc-note="${i}"]`);
+  out.textContent=pct.toFixed(1)+'%';out.className=pct<75?'danger':pct<85?'caution':'good';note.textContent=`Projected attendance after ${n} additional ${n===1?'absence':'absences'}.`;
+ }));
+}
+
 function donut(a,t,sz){const C=2*Math.PI*40,p=t?a/t:0;return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" role="img" aria-label="Attendance ${t?Math.floor(p*100+1e-9):0} percent"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--no)" stroke-width="16" opacity="${t?1:.25}"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--ok)" stroke-width="16" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="var(--tx)">${t?Math.floor(p*100+1e-9)+"%":"–"}</text></svg>`}
 const bar=(l,a,t)=>{const p=t?Math.floor(a*100/t):0;return `<div class="br"><div class="l"><span>${esc(l)}</span><span>${a}/${t} · ${t?p+"%":"–"}</span></div><div class="t"><div class="f ${t&&p<75?"lo":""}" style="width:${p}%"></div></div></div>`};
 function detail(r,m){
@@ -471,13 +532,14 @@ const rows=vis().map(s=>{let a=0,t=0;Object.values(m[s.id]).forEach(v=>{a+=v[0];
 const low=rows.filter(r=>r.p!==null&&r.p<75).length;
 if(sel){const r=rows.find(x=>x.s.id==sel);if(r){detail(r,m);return}sel=null}
 let h=`<div class="cards"><div class="cd"><b>${vis().length}</b><span>Students</span></div><div class="cd"><b>${held}</b><span>Class sessions marked</span></div><div class="cd" style="grid-column:1/-1"><b style="color:${low?"var(--no)":"inherit"}">${low}</b><span>Students below 75%</span></div></div>`;
+h+=calcPanel(m);
 const al=rows.map(r=>({r,l:Object.keys(m[r.s.id]).filter(k=>{const o=m[r.s.id][k];return o[1]&&o[0]/o[1]<.75}).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))})).filter(x=>x.l.length);
 h+=al.length?`<div class="panel warnp"><h2>Attendance alerts</h2><div class="mut" style="margin-bottom:6px">Subjects below 75%. Tap a student for details.</div>${al.map(x=>`<div class="al sr" data-id="${x.r.s.id}"><b>${esc(x.r.s.n)}</b>${x.l.map(k=>{const o=m[x.r.s.id][k];return `<span class="tg">${esc(k)} · ${Math.floor(o[0]*100/o[1])}%</span>`}).join("")}</div>`).join("")}</div>`:pt?`<div class="panel okp">All subjects are at 75% or above.</div>`:"";
 h+=`<div class="panel"><h2>Subject-wise attendance</h2>${subs.filter(k=>st[k]).length?subs.filter(k=>st[k]).map(k=>bar(k,st[k][0],st[k][1])).join(""):`<div class="mut">No attendance marked yet</div>`}</div>`;
 h+=`<div class="panel"><h2>Student register</h2><div class="mut" style="margin-bottom:6px">Select a student to view the full attendance record.</div>`;
 h+=rows.map(r=>{let x=`<div class="row sr ${r.p!==null&&r.p<75?"low":""}" data-id="${r.s.id}">${av(r.s)}<div class="n">${esc(r.s.n)}<small>Batch ${r.s.b} · ${r.a} present · ${r.t-r.a} absent</small></div><div class="pct">${r.p===null?"–":r.p+"%"}</div></div>`;
 if(sel==r.s.id){const ks=Object.keys(m[r.s.id]).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));x+=`<div class="det"><div class="flex">${donut(r.a,r.t,90)}<div class="mut">${r.a} of ${r.t} classes attended</div></div>${ks.length?ks.map(k=>bar(k,m[r.s.id][k][0],m[r.s.id][k][1])).join(""):`<div class="mut">No classes marked for this student yet</div>`}</div>`}return x}).join("")+`</div>`;
-$.innerHTML=h;$.querySelector(".cards").after($.lastElementChild);
+$.innerHTML=h;$.querySelector(".cards").after($.lastElementChild);const cp=$.querySelector(".calculator-panel");if(cp)$.querySelector(".cards").after(cp);bindCalculator(m);
 $.querySelectorAll(".sr").forEach(e=>e.onclick=()=>{sel=e.dataset.id;render();scrollTo(0,0)})}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;$.classList.remove("anim");void $.offsetWidth;$.classList.add("anim");render()});
 render();
