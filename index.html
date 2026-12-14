@@ -368,6 +368,10 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 let D={students:[],att:{}},tab="mark",date=ymd(new Date()),si=0,subj="All";
 try{const r=localStorage.getItem("bds-att");if(r)D=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem("bds-att",JSON.stringify(D))}catch(e){}};
+let undoAction=null;
+function snapshotSlot(dt,idx){const r=((D.att||{})[dt]||{})[idx];return r?JSON.parse(JSON.stringify(r)):null;}
+function commitAttendanceChange(label,change){const before=snapshotSlot(date,si);change();undoAction={date,si,before,label};save();render();}
+function undoAttendanceChange(){if(!undoAction)return;const u=undoAction;D.att=D.att||{};D.att[u.date]=D.att[u.date]||{};if(u.before)D.att[u.date][u.si]=u.before;else delete D.att[u.date][u.si];if(!Object.keys(D.att[u.date]).length)delete D.att[u.date];undoAction=null;save();render();}
 const $=document.getElementById("app");
 const subOf=(sl,st)=>sl.s||sl[st.b];
 const at=(s,dt)=>({...s,b:((D.old||{})[s.id]||{})[dt]||s.b});
@@ -394,14 +398,15 @@ h+=`<div class="slots">`+sl.map((x,i)=>`<button class="slot ${i==si?"on":""} ${x
 const cur=sl[si],rec=((D.att[date]||{})[si])||{};
 if(!vis().length)h+=`<div class="off">Add students in the Students tab to begin marking attendance.</div>`;
 else{const V=vis(),p=V.filter(s=>rec[s.id]===1).length,a=V.filter(s=>rec[s.id]===0).length,u=V.length-p-a,M=stats().m;
-h+=`<div class="bar sticky"><button class="btn pri" id="allp">Mark all present</button><button class="btn" id="clr">Clear all</button><span class="cnt"><i class="c1">${p} P</i><i class="c2">${a} A</i><i class="c3">${u} left</i></span></div>`;
+h+=`<div class="bar sticky"><button class="btn pri" id="allp">Mark all present</button><button class="btn" id="clr">Clear all</button>${undoAction?`<button class="btn" id="undoAttendance" style="border:1px solid var(--gold,#b89a52);color:var(--navy,#14213d)">↶ Undo</button>`:""}<span class="cnt"><i class="c1">${p} P</i><i class="c2">${a} A</i><i class="c3">${u} left</i></span></div>`;
 h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b}${cur.s?"":" · "+esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div></div>`).join("")}
 $.innerHTML=h;bind();bindExtraForm();
 $.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{si=+b.dataset.i;render()});
 const set=(id,v)=>{D.att[date]=D.att[date]||{};D.att[date][si]=D.att[date][si]||{};if(v===null)delete D.att[date][si][id];else D.att[date][si][id]=v};
-$.querySelectorAll(".pa button").forEach(b=>b.onclick=()=>{const id=b.dataset.s,v=+b.dataset.v;set(id,rec[id]===v?null:v);save();const y=scrollY;render();scrollTo(0,y)});
-const ap=document.getElementById("allp");if(ap){ap.onclick=()=>{vis().forEach(s=>{if(rec[s.id]===undefined)set(s.id,1)});save();render()};
-document.getElementById("clr").onclick=()=>{const r=(D.att[date]||{})[si];if(r)vis().forEach(s=>delete r[s.id]);save();render()}}}
+$.querySelectorAll(".pa button").forEach(b=>b.onclick=()=>{const id=b.dataset.s,v=+b.dataset.v;commitAttendanceChange("Student attendance",()=>set(id,rec[id]===v?null:v))});
+const ap=document.getElementById("allp");if(ap){ap.onclick=()=>commitAttendanceChange("Mark all present",()=>{vis().forEach(s=>{if(rec[s.id]===undefined)set(s.id,1)})});
+document.getElementById("clr").onclick=()=>commitAttendanceChange("Clear attendance",()=>{const r=(D.att[date]||{})[si];if(r)vis().forEach(s=>delete r[s.id])});
+const ub=document.getElementById("undoAttendance");if(ub)ub.onclick=undoAttendanceChange;}}
 function bindExtraForm(){const t=document.getElementById("toggleExtra");if(t)t.onclick=()=>{addingExtra=!addingExtra;render()};const c=document.getElementById("cancelExtra");if(c)c.onclick=()=>{addingExtra=false;render()};const ty=document.getElementById("exType"),ss=document.getElementById("exSubject");if(ty&&ss)ty.onchange=()=>{ss.innerHTML=extraOptions(ty.value).map(x=>`<option>${esc(x)}</option>`).join("")};const a=document.getElementById("saveExtra");if(a)a.onclick=()=>{const type=ty.value,subject=(document.getElementById("exCustom").value.trim()||ss.value||"").trim();if(!subject)return;D.extra=D.extra||{};D.extra[date]=D.extra[date]||[];D.extra[date].push({t:"Additional",s:subject,kind:type});save();addingExtra=false;si=(T[dayOf()]||[]).length+D.extra[date].length-1;render()}}
 function bind(){const d=document.getElementById("dt");if(d)d.onchange=()=>{date=d.value&&d.value<=ymd(new Date())?d.value:date;si=0;render()};
 const mv=n=>{const x=new Date(date+"T00:00:00");x.setDate(x.getDate()+n);if(ymd(x)>ymd(new Date()))return;date=ymd(x);si=0;render()};const p=document.getElementById("pd"),q=document.getElementById("nd");if(p)p.onclick=()=>mv(-1);if(q)q.onclick=()=>mv(1)}
