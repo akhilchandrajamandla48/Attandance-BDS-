@@ -341,6 +341,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .calc-empty{padding:16px;border:1px dashed #d2dce8;border-radius:11px;color:#718096;font-size:12px;text-align:center}
 @media(max-width:520px){.calc-grid{grid-template-columns:1fr}.calc-heading{display:block}.calc-student{margin-top:8px}.calc-subject{padding:12px}}
 
+
+/* Clear, student-specific subject attendance charts */
+.subject-chart-row{margin:13px 0 16px}
+.subject-chart-row .l{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px}
+.subject-chart-row .l>span{font-weight:650}
+.subject-chart-row .l strong{font-size:12px;color:var(--tx);white-space:nowrap}
+.subject-chart-row .t{height:11px;border-radius:20px;overflow:hidden;background:#e9edf2}
+.subject-chart-row .f{height:100%;border-radius:20px;transition:width .25s ease}
+
 </style></head><body>
 <div class="hero"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><h1 class="hero-title">BDS Attendance</h1><div>III BDS · Academic Year 2026–2027</div></div>
 <div class="tabs"><button class="tab on" data-t="mark">Attendance</button><button class="tab" data-t="dash">Dashboard</button><button class="tab" data-t="stu">Students</button><button class="tab" data-t="rep">Reports</button></div>
@@ -516,11 +525,8 @@ document.getElementById("cal").innerHTML=Object.entries(M).map(([k,d])=>{const[y
 document.getElementById("cs").onchange=cal;cal();
 const G=[["Theory",k=>!/ Lab$|Postings/.test(k)],["Labs",k=>/ Lab$/.test(k)],["Postings",k=>/Postings/.test(k)]];
 const C=["#009a44","#a413c4","#ff9933","#9e2f35","#2b2bd1","#00838f","#c2185b","#5d4037","#455a64","#827717","#1565c0"];
-const pie=(title,keys)=>{const d=keys.map((k,i)=>({k,c:C[i%C.length],a:m[r.s.id][k][0],t:m[r.s.id][k][1]})),sum=d.reduce((n,x)=>n+x.a,0);let at=-Math.PI/2,sl="",tx="";
-d.filter(x=>x.a).forEach(x=>{const f=x.a/sum,to=at+f*2*Math.PI,pt=(g,R)=>[100+R*Math.cos(g),100+R*Math.sin(g)];
-sl+=f==1?`<circle cx="100" cy="100" r="98" fill="${x.c}"/>`:`<path d="M100 100L${pt(at,98)}A98 98 0 ${f>.5?1:0} 1 ${pt(to,98)}Z" fill="${x.c}"/>`;
-const[a,b]=pt((at+to)/2,f==1?0:66);if(f>=.06)tx+=`<text x="${a}" y="${b+4}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">${(f*100).toFixed(1)}%</text>`;at=to});
-return `<div class="panel"><h2>${title}</h2>${sum?`<svg viewBox="0 0 200 200" role="img" aria-label="${title}" style="display:block;width:100%;max-width:240px;margin:auto">${sl}${tx}</svg>`:`<div class="mut">No classes attended yet</div>`}${d.map(x=>`<div class="lg"><span class="dot" style="background:${x.c}"></span><span>${esc(x.k)}</span><span class="${x.t&&x.a/x.t<.75?"bad":""}">${x.t?`${x.a}/${x.t} (${Math.floor(x.a*100/x.t)}%)`:"–"}</span></div>`).join("")}</div>`};
+const pie=(title,keys)=>{const d=keys.map((k,i)=>({k,c:C[i%C.length],a:m[r.s.id][k][0],t:m[r.s.id][k][1]}));
+return `<div class="panel"><h2>${title}</h2>${d.some(x=>x.t)?d.filter(x=>x.t).map(x=>{const p=x.t?x.a/x.t*100:0;return `<div class="br subject-chart-row"><div class="l"><span><i class="dot" style="background:${x.c};display:inline-block;margin-right:7px"></i>${esc(x.k)}</span><strong>${x.a}/${x.t} · ${p.toFixed(1)}%</strong></div><div class="t"><div class="f ${p<75?"lo":""}" style="width:${p}%;background:${x.c}"></div></div></div>`}).join(""):`<div class="mut">No attendance marked for these subjects yet.</div>`}</div>`};
 $.querySelector(".cards").insertAdjacentHTML("afterend",pie("Theory attendance",ks.filter(k=>!/ Lab$|Postings/.test(k)))+pie("Lab attendance",ks.filter(k=>/ Lab$/.test(k)))+pie("Clinical postings attendance",ks.filter(k=>/Postings/.test(k))));
 document.getElementById("bk2").onclick=()=>{sel=null;render();scrollTo(0,0)}}
 function dash(){
