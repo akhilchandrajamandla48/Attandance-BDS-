@@ -508,8 +508,20 @@ function bindCalculator(m){
 function donut(a,t,sz){const C=2*Math.PI*40,p=t?a/t:0;return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" role="img" aria-label="Attendance ${t?Math.floor(p*100+1e-9):0} percent"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--no)" stroke-width="16" opacity="${t?1:.25}"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--ok)" stroke-width="16" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="var(--tx)">${t?Math.floor(p*100+1e-9)+"%":"–"}</text></svg>`}
 const bar=(l,a,t)=>{const p=t?Math.floor(a*100/t):0;return `<div class="br"><div class="l"><span>${esc(l)}</span><span>${a}/${t} · ${t?p+"%":"–"}</span></div><div class="t"><div class="f ${t&&p<75?"lo":""}" style="width:${p}%"></div></div></div>`};
 function detail(r,m){
-Object.values(T).forEach(d=>d.forEach(x=>{const k=subOf(x,r.s);m[r.s.id][k]=m[r.s.id][k]||[0,0]}));
-const ks=Object.keys(m[r.s.id]).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+/* Rebuild this student's subject totals directly from their own saved records.
+   This prevents batch-wide totals or another student's chart values leaking into this profile. */
+const personal={};
+Object.values(T).forEach(d=>d.forEach(x=>{const k=subOf(x,r.s);personal[k]=personal[k]||[0,0]}));
+Object.entries(D.att||{}).forEach(([dt,slots])=>{
+ const L=daySlots(dt);
+ Object.entries(slots||{}).forEach(([i,records])=>{
+  if(!L[i]||!Object.prototype.hasOwnProperty.call(records||{},r.s.id))return;
+  const k=subOf(L[i],at(r.s,dt)),v=records[r.s.id],o=personal[k]=personal[k]||[0,0];
+  o[1]++;if(v===1||v===true)o[0]++;
+ });
+});
+m[r.s.id]=personal;
+const ks=Object.keys(personal).sort((a,b)=>{const ai=ORDER.indexOf(a),bi=ORDER.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)});
 const pc=(a,t)=>t?Math.floor(a*100/t):null;
 $.innerHTML=`<button class="btn" id="bk2">‹ Back to students</button>
 <div class="panel" style="margin-top:10px"><div class="flex">${av(r.s)}<div><b style="font-size:18px">${esc(r.s.n)}</b><div class="mut">Batch ${r.s.b}</div></div></div></div>
@@ -525,9 +537,9 @@ document.getElementById("cal").innerHTML=Object.entries(M).map(([k,d])=>{const[y
 document.getElementById("cs").onchange=cal;cal();
 const G=[["Theory",k=>!/ Lab$|Postings/.test(k)],["Labs",k=>/ Lab$/.test(k)],["Postings",k=>/Postings/.test(k)]];
 const C=["#009a44","#a413c4","#ff9933","#9e2f35","#2b2bd1","#00838f","#c2185b","#5d4037","#455a64","#827717","#1565c0"];
-const pie=(title,keys)=>{const d=keys.map((k,i)=>({k,c:C[i%C.length],a:m[r.s.id][k][0],t:m[r.s.id][k][1]}));
+const subjectChart=(title,keys)=>{const d=keys.map((k,i)=>({k,c:C[i%C.length],a:personal[k]?.[0]||0,t:personal[k]?.[1]||0}));
 return `<div class="panel"><h2>${title}</h2>${d.some(x=>x.t)?d.filter(x=>x.t).map(x=>{const p=x.t?x.a/x.t*100:0;return `<div class="br subject-chart-row"><div class="l"><span><i class="dot" style="background:${x.c};display:inline-block;margin-right:7px"></i>${esc(x.k)}</span><strong>${x.a}/${x.t} · ${p.toFixed(1)}%</strong></div><div class="t"><div class="f ${p<75?"lo":""}" style="width:${p}%;background:${x.c}"></div></div></div>`}).join(""):`<div class="mut">No attendance marked for these subjects yet.</div>`}</div>`};
-$.querySelector(".cards").insertAdjacentHTML("afterend",pie("Theory attendance",ks.filter(k=>!/ Lab$|Postings/.test(k)))+pie("Lab attendance",ks.filter(k=>/ Lab$/.test(k)))+pie("Clinical postings attendance",ks.filter(k=>/Postings/.test(k))));
+$.querySelector(".cards").insertAdjacentHTML("afterend",subjectChart("Theory attendance",ks.filter(k=>!/ Lab$|Postings/.test(k)))+subjectChart("Lab attendance",ks.filter(k=>/ Lab$/.test(k)))+subjectChart("Clinical postings attendance",ks.filter(k=>/Postings/.test(k))));
 document.getElementById("bk2").onclick=()=>{sel=null;render();scrollTo(0,0)}}
 function dash(){
 if(!vis().length){$.innerHTML=`<div class="off">Add students in the Students tab to see the dashboard.</div>`;return}
