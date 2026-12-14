@@ -207,8 +207,16 @@ textarea{line-height:1.5}
 @media(max-width:420px){body{padding-left:12px;padding-right:12px}.hero{margin-left:-12px;margin-right:-12px;padding:25px 14px 43px}.hero small{font-size:10px;letter-spacing:.09em}.hero h1{font-size:25px}.tabs{gap:3px;padding:5px}.tab{font-size:11.5px;min-height:42px}.chip{padding:7px 12px}.daynav{grid-template-columns:42px minmax(0,1fr) 42px;gap:7px}.daynav .btn{width:42px;height:44px}.dn input{height:44px;font-size:13px}.panel{padding:13px}.bar .btn{padding:8px 10px;font-size:12px}.cnt i{padding:5px 7px;font-size:10px}.row{padding:10px}.av{width:38px;height:38px}.pa button{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Application identity / uploaded logo treatment */
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 18px 42px;background:#00150f;border-bottom:4px solid #35e7a2}
+.hero .app-logo{display:block;width:min(180px,46vw);height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto 2px;border-radius:18px}
+.hero small{position:relative;z-index:1;color:#d7eee5;font-size:10px;letter-spacing:.11em}
+.hero>div{position:relative;z-index:1;border-top:1px solid rgba(53,231,162,.45);padding-top:7px;color:#35e7a2;font-size:12px;letter-spacing:.09em}
+@media(max-width:420px){.hero{padding-top:14px}.hero .app-logo{width:148px}}
+
 </style></head><body>
-<div class="hero"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><h1>BDS Attendance</h1><div>III BDS · Academic Year 2026–2027</div></div>
+<div class="hero"><img class="app-logo" src="logo.svg" alt="Attendance — one touch, you’re in"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><div>III BDS · Academic Year 2026–2027</div></div>
 <div class="tabs"><button class="tab on" data-t="mark">Attendance</button><button class="tab" data-t="dash">Dashboard</button><button class="tab" data-t="stu">Students</button><button class="tab" data-t="rep">Reports</button></div>
 <div class="chips" id="vb"></div>
 <div id="app"></div>
