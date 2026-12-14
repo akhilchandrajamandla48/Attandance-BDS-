@@ -151,20 +151,23 @@ const $=document.getElementById("app");
 const subOf=(sl,st)=>sl.s||sl[st.b];
 const at=(s,dt)=>({...s,b:((D.old||{})[s.id]||{})[dt]||s.b});
 const ORDER=[];Object.keys(T).forEach(d=>T[d].forEach(x=>[x.s,x.A,x.B].forEach(n=>{if(n&&!ORDER.includes(n))ORDER.push(n)})));
-let vb="A",nb=null;
+let vb="A",nb=null,addingExtra=false;
 const wn=(M,s,cur)=>{const o=(M[s.id]||{})[subOf(cur,s)];return o&&o[1]&&o[0]/o[1]<.75?`<span class="wn">⚠ ${Math.floor(o[0]*100/o[1])}% in this subject</span>`:""};
 const vis=()=>D.students.filter(s=>vb=="All"||s.b==vb);
 const lbl=x=>x.s?esc(x.s):vb=="All"?"A: "+esc(x.A)+"<br>B: "+esc(x.B):esc(x[vb]);
 const av=s=>`<div class="av ${s.b=="B"?"b":""}">${esc(s.n.split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase())}</div>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dayOf(){return new Date(date+"T00:00:00").getDay()}
+function daySlots(dt){const base=T[new Date(dt+"T00:00:00").getDay()]||[];return base.concat((D.extra&&D.extra[dt]||[]).map(x=>({...x,extra:true})));}
+function extraOptions(type){return ORDER.filter(k=>type==="Lab"?/ Lab$/.test(k):!/ Lab$|Postings/.test(k));}
 function render(){
 document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
 const c=document.getElementById("vb");c.style.display=tab=="stu"?"none":"flex";c.innerHTML=["A","B","All"].map(x=>`<button class="chip ${vb==x?"on":""}" data-v="${x}">${x=="All"?"All batches":"Batch "+x}</button>`).join("");c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{vb=b.dataset.v;si=0;render()});
 if(tab=="mark")mark();else if(tab=="dash")dash();else if(tab=="stu")stu();else rep();}
 function mark(){
-const sl=T[dayOf()]||[];let h=`<div class="daynav"><button class="btn" id="pd" aria-label="Previous day">‹</button><div class="dn"><input type="date" id="dt" value="${date}" max="${ymd(new Date())}" aria-label="Attendance date"><span>${DAYS[dayOf()]}${date==ymd(new Date())?" · Today":""}</span></div><button class="btn" id="nd" aria-label="Next day">›</button></div>`;
-if(!sl.length){$.innerHTML=h+`<div class="off">No classes are scheduled on Sunday.</div>`;bind();return}
+const sl=daySlots(date);let h=`<div class="daynav"><button class="btn" id="pd" aria-label="Previous day">‹</button><div class="dn"><input type="date" id="dt" value="${date}" max="${ymd(new Date())}" aria-label="Attendance date"><span>${DAYS[dayOf()]}${date==ymd(new Date())?" · Today":""}</span></div><button class="btn" id="nd" aria-label="Next day">›</button></div>`;
+ h+=`<div class="panel"><button class="btn pri" id="toggleExtra" style="width:100%">＋ Add additional class</button>${addingExtra?`<div style="margin-top:10px"><label class="fl"><span>Class type</span><select id="exType"><option value="Theory">Theory</option><option value="Lab">Lab</option></select></label><label class="fl"><span>Subject</span><select id="exSubject">${extraOptions("Theory").map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><label class="fl"><span>Or enter another subject</span><input id="exCustom" placeholder="Optional custom subject name"></label><div class="bar"><button class="btn pri" id="saveExtra">Add class</button><button class="btn" id="cancelExtra">Cancel</button></div></div>`:""}</div>`;
+if(!sl.length){$.innerHTML=h+`<div class="off">No regular classes are scheduled on this date. You can still add an additional class above.</div>`;bind();bindExtraForm();return}
 if(si>=sl.length)si=0;
 h+=`<div class="slots">`+sl.map((x,i)=>`<button class="slot ${i==si?"on":""}" data-i="${i}"><b>${x.t}${(()=>{const d=(D.att[date]||{})[i]||{};return vis().length&&vis().every(s=>d[s.id]!==undefined)?" ✓":""})()}</b><small>${lbl(x)}</small></button>`).join("")+`</div>`;
 const cur=sl[si],rec=((D.att[date]||{})[si])||{};
@@ -172,12 +175,13 @@ if(!vis().length)h+=`<div class="off">Add students in the Students tab to begin 
 else{const V=vis(),p=V.filter(s=>rec[s.id]===1).length,a=V.filter(s=>rec[s.id]===0).length,u=V.length-p-a,M=stats().m;
 h+=`<div class="bar sticky"><button class="btn pri" id="allp">Mark all present</button><button class="btn" id="clr">Clear all</button><span class="cnt"><i class="c1">${p} P</i><i class="c2">${a} A</i><i class="c3">${u} left</i></span></div>`;
 h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b}${cur.s?"":" · "+esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div></div>`).join("")}
-$.innerHTML=h;bind();
+$.innerHTML=h;bind();bindExtraForm();
 $.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{si=+b.dataset.i;render()});
 const set=(id,v)=>{D.att[date]=D.att[date]||{};D.att[date][si]=D.att[date][si]||{};if(v===null)delete D.att[date][si][id];else D.att[date][si][id]=v};
 $.querySelectorAll(".pa button").forEach(b=>b.onclick=()=>{const id=b.dataset.s,v=+b.dataset.v;set(id,rec[id]===v?null:v);save();const y=scrollY;render();scrollTo(0,y)});
 const ap=document.getElementById("allp");if(ap){ap.onclick=()=>{vis().forEach(s=>{if(rec[s.id]===undefined)set(s.id,1)});save();render()};
 document.getElementById("clr").onclick=()=>{const r=(D.att[date]||{})[si];if(r)vis().forEach(s=>delete r[s.id]);save();render()}}}
+function bindExtraForm(){const t=document.getElementById("toggleExtra");if(t)t.onclick=()=>{addingExtra=!addingExtra;render()};const c=document.getElementById("cancelExtra");if(c)c.onclick=()=>{addingExtra=false;render()};const ty=document.getElementById("exType"),ss=document.getElementById("exSubject");if(ty&&ss)ty.onchange=()=>{ss.innerHTML=extraOptions(ty.value).map(x=>`<option>${esc(x)}</option>`).join("")};const a=document.getElementById("saveExtra");if(a)a.onclick=()=>{const type=ty.value,subject=(document.getElementById("exCustom").value.trim()||ss.value||"").trim();if(!subject)return;D.extra=D.extra||{};D.extra[date]=D.extra[date]||[];D.extra[date].push({t:"Additional",s:subject,kind:type});save();addingExtra=false;si=(T[dayOf()]||[]).length+D.extra[date].length-1;render()}}
 function bind(){const d=document.getElementById("dt");if(d)d.onchange=()=>{date=d.value&&d.value<=ymd(new Date())?d.value:date;si=0;render()};
 const mv=n=>{const x=new Date(date+"T00:00:00");x.setDate(x.getDate()+n);if(ymd(x)>ymd(new Date()))return;date=ymd(x);si=0;render()};const p=document.getElementById("pd"),q=document.getElementById("nd");if(p)p.onclick=()=>mv(-1);if(q)q.onclick=()=>mv(1)}
 let pf=null;
@@ -235,7 +239,7 @@ document.getElementById("rs").onclick=e=>{const t=document.getElementById("bt");
 $.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(b.dataset.c){D.students=D.students.filter(x=>x.id!=b.dataset.x);Object.values(D.att).forEach(d=>Object.values(d).forEach(r=>delete r[b.dataset.x]));save();render()}else{b.dataset.c=1;b.textContent="Delete?"}})}
 function stats(){const all=new Set(),m={};
 D.students.forEach(s=>m[s.id]={});
-Object.entries(D.att).forEach(([dt,slots])=>{const dow=new Date(dt+"T00:00:00").getDay();Object.entries(slots).forEach(([i,r])=>{const sl=(T[dow]||[])[i];if(!sl)return;Object.entries(r).forEach(([id,v])=>{const s=D.students.find(x=>x.id==id);if(!s)return;const sb=subOf(sl,at(s,dt));all.add(sb);const o=m[id][sb]=m[id][sb]||[0,0];o[1]++;if(v)o[0]++})})});
+Object.entries(D.att).forEach(([dt,slots])=>{const dow=new Date(dt+"T00:00:00").getDay();Object.entries(slots).forEach(([i,r])=>{const sl=daySlots(dt)[i];if(!sl)return;Object.entries(r).forEach(([id,v])=>{const s=D.students.find(x=>x.id==id);if(!s)return;const sb=subOf(sl,at(s,dt));all.add(sb);const o=m[id][sb]=m[id][sb]||[0,0];o[1]++;if(v)o[0]++})})});
 return{subs:[...all].sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)),m}}
 function rep(){
 const S=stats(),m=S.m,subs=S.subs.filter(k=>vis().some(s=>m[s.id][k]));
@@ -247,7 +251,7 @@ $.innerHTML=`<select id="sf"><option>All</option>${subs.map(x=>`<option ${x==sub
 rows.map(r=>`<div class="row ${r.p!==null&&r.p<75?"low":""}">${av(r.s)}<div class="n">${esc(r.s.n)}<small>Batch ${r.s.b} · ${r.a} of ${r.t} classes attended</small></div><div class="pct">${r.p===null?"–":r.p+"%"}</div></div>`).join("");
 document.getElementById("sf").onchange=e=>{subj=e.target.value;render()};
 document.getElementById("cp").onclick=async e=>{const csv="Name,Batch,Attended,Held,Percent\n"+rows.map(r=>`${q(r.s.n)},${r.s.b},${r.a},${r.t},${r.p??""}`).join("\n");try{await navigator.clipboard.writeText(csv);e.target.textContent="Copied"}catch(x){e.target.textContent="Copy not allowed"}}}
-function dayReport(dt){const L=T[new Date(dt+"T00:00:00").getDay()]||[];let o="";
+function dayReport(dt){const L=daySlots(dt);let o="";
 Object.entries(D.att[dt]||{}).forEach(([i,x])=>{const sl=L[i];if(!sl)return;["A","B"].forEach(b=>{const S=D.students.filter(s=>at(s,dt).b==b&&x[s.id]!==undefined);if(!S.length)return;const ab=S.filter(s=>!x[s.id]);o+=`\n\n${sl.t} | ${sl.s||sl[b]} | Batch ${b}\nPresent: ${S.length-ab.length} of ${S.length}\nAbsent: ${ab.map(s=>s.n).join(", ")||"None"}`})});
 return o&&`*Tirumala Institute of Dental Sciences & Research Centre*\n*III BDS Daily Attendance Report*\nDate: ${dm(dt)}${o}`}
 const copyRep=async(t,w)=>{try{await navigator.clipboard.writeText(t);w.textContent="Report copied. Open WhatsApp, press and hold the message box, then tap Paste."}catch(e){w.textContent="Copy is not allowed in this browser. Open the site in Chrome."}};
@@ -267,10 +271,10 @@ $.innerHTML=`<button class="btn" id="bk2">‹ Back to students</button>
 ${(()=>{const w=ks.filter(k=>{const o=m[r.s.id][k];return o[1]&&o[0]/o[1]<.75});return w.length?`<div class="panel warnp"><h2>Below 75%</h2>${w.map(k=>{const[a,t]=m[r.s.id][k];return `<div class="br"><div class="l"><b>${esc(k)}</b><span>${Math.floor(a*100/t)}%</span></div><div class="mut">Attend the next ${3*t-4*a} class${3*t-4*a==1?"":"es"} in a row to reach 75%</div></div>`}).join("")}</div>`:r.t?`<div class="panel okp">All subjects are at 75% or above.</div>`:""})()}
 <div class="panel"><h2>Overall attendance</h2><div class="flex">${donut(r.a,r.t,110)}<div><div><span class="dot" style="background:var(--ok)"></span>Present: ${r.a}</div><div><span class="dot" style="background:var(--no)"></span>Absent: ${r.t-r.a}</div></div></div></div>
 <div class="panel"><h2>Subject-wise attendance</h2>${ks.length?`<div class="sg">${ks.map(k=>{const[a,t]=m[r.s.id][k],p=pc(a,t);return `<div class="sc ${p!==null&&p<75?"lo":""}">${donut(a,t,84)}<b>${esc(k)}</b><span>${a} of ${t} attended</span></div>`}).join("")}</div>`:`<div class="mut">No classes marked for this student yet</div>`}</div>`;
-const days=Object.keys(D.att).sort().reverse().map(dt=>{const L=T[new Date(dt+"T00:00:00").getDay()]||[];const e=Object.entries(D.att[dt]).filter(([i,x])=>L[i]&&x[r.s.id]!==undefined).map(([i,x])=>`<div class="pay"><div>${esc(subOf(L[i],at(r.s,dt)))}<div class="mut">${L[i].t}</div></div><span class="fs ${x[r.s.id]?"paid":"due"}">${x[r.s.id]?"Present":"Absent"}</span></div>`);return e.length?`<details><summary style="padding:10px 0"><b>${dm(dt)}</b></summary>${e.join("")}</details>`:""}).join("");
+const days=Object.keys(D.att).sort().reverse().map(dt=>{const L=daySlots(dt);const e=Object.entries(D.att[dt]).filter(([i,x])=>L[i]&&x[r.s.id]!==undefined).map(([i,x])=>`<div class="pay"><div>${esc(subOf(L[i],at(r.s,dt)))}<div class="mut">${L[i].t}</div></div><span class="fs ${x[r.s.id]?"paid":"due"}">${x[r.s.id]?"Present":"Absent"}</span></div>`);return e.length?`<details><summary style="padding:10px 0"><b>${dm(dt)}</b></summary>${e.join("")}</details>`:""}).join("");
 $.insertAdjacentHTML("beforeend",`<div class="panel"><h2>Date-wise attendance</h2>${days||`<div class="mut">No classes marked yet</div>`}</div>`);
 $.querySelector(".cards").insertAdjacentHTML("afterend",`<div class="panel"><h2>Attendance calendar</h2><select id="cs" aria-label="Subject"><option value="">All subjects</option>${ks.map(k=>`<option>${esc(k)}</option>`).join("")}</select><div class="mut" style="margin:8px 0">Green: present. Red: absent. Half and half: present for some classes only.</div><div id="cal"></div></div>`);
-const cal=()=>{const f=document.getElementById("cs").value,M={};Object.keys(D.att).sort().reverse().forEach(dt=>{const L=T[new Date(dt+"T00:00:00").getDay()]||[];const v=Object.entries(D.att[dt]).filter(([i,x])=>L[i]&&x[r.s.id]!==undefined&&(!f||subOf(L[i],at(r.s,dt))==f)).map(([i,x])=>x[r.s.id]);if(v.length)(M[dt.slice(0,7)]=M[dt.slice(0,7)]||{})[+dt.slice(8)]=v.every(a=>a)?"g":v.some(a=>a)?"h":"r"});
+const cal=()=>{const f=document.getElementById("cs").value,M={};Object.keys(D.att).sort().reverse().forEach(dt=>{const L=daySlots(dt);const v=Object.entries(D.att[dt]).filter(([i,x])=>L[i]&&x[r.s.id]!==undefined&&(!f||subOf(L[i],at(r.s,dt))==f)).map(([i,x])=>x[r.s.id]);if(v.length)(M[dt.slice(0,7)]=M[dt.slice(0,7)]||{})[+dt.slice(8)]=v.every(a=>a)?"g":v.some(a=>a)?"h":"r"});
 document.getElementById("cal").innerHTML=Object.entries(M).map(([k,d])=>{const[y,mo]=k.split("-").map(Number);let c="SMTWTFS".split("").map(a=>`<b>${a}</b>`).join("")+"<span></span>".repeat(new Date(y,mo-1,1).getDay());for(let n=1;n<=new Date(y,mo,0).getDate();n++)c+=`<span class="${d[n]||""}"${d[n]?` aria-label="${n} ${d[n]=="g"?"present":d[n]=="r"?"absent":"partly present"}"`:""}>${n}</span>`;return `<b>${new Date(y,mo-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"})}</b><div class="cal">${c}</div>`}).join("")||`<div class="mut">No classes marked yet</div>`};
 document.getElementById("cs").onchange=cal;cal();
 const G=[["Theory",k=>!/ Lab$|Postings/.test(k)],["Labs",k=>/ Lab$/.test(k)],["Postings",k=>/Postings/.test(k)]];
