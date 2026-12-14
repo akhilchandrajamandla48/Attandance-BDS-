@@ -560,7 +560,7 @@ let h=`<div class="cards"><div class="cd"><b>${vis().length}</b><span>Students</
 h+=calcPanel(m);
 const al=rows.map(r=>({r,l:Object.keys(m[r.s.id]).filter(k=>{const o=m[r.s.id][k];return o[1]&&o[0]/o[1]<.75}).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))})).filter(x=>x.l.length);
 h+=al.length?`<div class="panel warnp"><h2>Attendance alerts</h2><div class="mut" style="margin-bottom:6px">Subjects below 75%. Tap a student for details.</div>${al.map(x=>`<div class="al sr" data-id="${x.r.s.id}"><b>${esc(x.r.s.n)}</b>${x.l.map(k=>{const o=m[x.r.s.id][k];return `<span class="tg">${esc(k)} · ${Math.floor(o[0]*100/o[1])}%</span>`}).join("")}</div>`).join("")}</div>`:pt?`<div class="panel okp">All subjects are at 75% or above.</div>`:"";
-h+=`<div class="panel"><h2>Subject-wise attendance</h2>${subs.filter(k=>st[k]).length?subs.filter(k=>st[k]).map(k=>bar(k,st[k][0],st[k][1])).join(""):`<div class="mut">No attendance marked yet</div>`}</div>`;
+
 h+=`<div class="panel"><h2>Student register</h2><div class="mut" style="margin-bottom:6px">Select a student to view the full attendance record.</div>`;
 h+=rows.map(r=>{let x=`<div class="row sr ${r.p!==null&&r.p<75?"low":""}" data-id="${r.s.id}">${av(r.s)}<div class="n">${esc(r.s.n)}<small>Batch ${r.s.b} · ${r.a} present · ${r.t-r.a} absent</small></div><div class="pct">${r.p===null?"–":r.p+"%"}</div></div>`;
 if(sel==r.s.id){const ks=Object.keys(m[r.s.id]).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));x+=`<div class="det"><div class="flex">${donut(r.a,r.t,90)}<div class="mut">${r.a} of ${r.t} classes attended</div></div>${ks.length?ks.map(k=>bar(k,m[r.s.id][k][0],m[r.s.id][k][1])).join(""):`<div class="mut">No classes marked for this student yet</div>`}</div>`}return x}).join("")+`</div>`;
