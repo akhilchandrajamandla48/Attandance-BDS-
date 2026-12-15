@@ -350,7 +350,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .subject-chart-row .t{height:11px;border-radius:20px;overflow:hidden;background:#e9edf2}
 .subject-chart-row .f{height:100%;border-radius:20px;transition:width .25s ease}
 
-</style></head><body>
+.absent-msg{min-height:34px;padding:6px 9px;border-color:#b8c9dd;background:#eef4fb;color:#17365d;font-size:11px;white-space:nowrap}.row .absent-msg{flex:0 0 auto}@media(max-width:420px){.row .absent-msg{padding:6px 7px;font-size:10px}}</style></head><body>
 <div class="hero"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><h1 class="hero-title">BDS Attendance</h1><div>III BDS · Academic Year 2026–2027</div></div>
 <div class="tabs"><button class="tab on" data-t="mark">Attendance</button><button class="tab" data-t="dash">Dashboard</button><button class="tab" data-t="stu">Students</button><button class="tab" data-t="rep">Reports</button></div>
 <div class="chips" id="vb"></div>
@@ -399,11 +399,12 @@ const cur=sl[si],rec=((D.att[date]||{})[si])||{};
 if(!vis().length)h+=`<div class="off">Add students in the Students tab to begin marking attendance.</div>`;
 else{const V=vis(),p=V.filter(s=>rec[s.id]===1).length,a=V.filter(s=>rec[s.id]===0).length,u=V.length-p-a,M=stats().m;
 h+=`<div class="bar sticky"><button class="btn pri" id="allp">Mark all present</button><button class="btn" id="clr">Clear all</button>${undoAction?`<button class="btn" id="undoAttendance" style="border:1px solid var(--gold,#b89a52);color:var(--navy,#14213d)">↶ Undo</button>`:""}<span class="cnt"><i class="c1">${p} P</i><i class="c2">${a} A</i><i class="c3">${u} left</i></span></div>`;
-h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b}${cur.s?"":" · "+esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div></div>`).join("")}
+h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b}${cur.s?"":" · "+esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div>${rec[s.id]===0?`<button class="btn absent-msg" data-message="${s.id}" type="button">✉ Send message</button>`:""}</div>`).join("")}
 $.innerHTML=h;bind();bindExtraForm();
 $.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{si=+b.dataset.i;render()});
 const set=(id,v)=>{D.att[date]=D.att[date]||{};D.att[date][si]=D.att[date][si]||{};if(v===null)delete D.att[date][si][id];else D.att[date][si][id]=v};
 $.querySelectorAll(".pa button").forEach(b=>b.onclick=()=>{const id=b.dataset.s,v=+b.dataset.v;commitAttendanceChange("Student attendance",()=>set(id,rec[id]===v?null:v))});
+$.querySelectorAll("[data-message]").forEach(b=>b.onclick=()=>{const s=D.students.find(x=>x.id===b.dataset.message);if(!s)return;const f=s.f||{},raw=f.pphone||f.phone||f.ephone||"",phone=raw.replace(/\\D/g,"");const subject=subOf(cur,at(s,date));const dateText=date.split("-").reverse().join("/");const message=`Dear Parent/Guardian, this is to inform you that ${s.n} (Batch ${s.b}) was marked absent for ${subject} on ${dateText} (${cur.t}). Kindly check and ensure regular attendance.\n\n— BDS Attendance`;const url="https://wa.me/"+(phone?phone.replace(/^0+/,""): "")+"?text="+encodeURIComponent(message);window.open(url,"_blank","noopener");});
 const ap=document.getElementById("allp");if(ap){ap.onclick=()=>commitAttendanceChange("Mark all present",()=>{vis().forEach(s=>{if(rec[s.id]===undefined)set(s.id,1)})});
 document.getElementById("clr").onclick=()=>commitAttendanceChange("Clear attendance",()=>{const r=(D.att[date]||{})[si];if(r)vis().forEach(s=>delete r[s.id])});
 const ub=document.getElementById("undoAttendance");if(ub)ub.onclick=undoAttendanceChange;}}
