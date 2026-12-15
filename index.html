@@ -384,6 +384,30 @@ const av=s=>`<div class="av ${s.b=="B"?"b":""}">${esc(s.n.split(/\s+/).map(w=>w[
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dayOf(){return new Date(date+"T00:00:00").getDay()}
 function daySlots(dt){const base=T[new Date(dt+"T00:00:00").getDay()]||[];return base.concat((D.extra&&D.extra[dt]||[]).map(x=>({...x,extra:true})));}
+function slotEndMinutes(slot){
+const m=String(slot.t||"").match(/(\\d{1,2})(?::(\\d{2}))?\\s*[–-]\\s*(\\d{1,2})(?::(\\d{2}))?/);
+if(!m)return null;
+let sh=+m[1],sm=+(m[2]||0),eh=+m[3],em=+(m[4]||0);
+if(sh>=1&&sh<=6&&eh<=6){sh+=12;eh+=12}
+else if(eh<sh)eh+=12;
+return eh*60+em;
+}
+function autoMarkExpiredClasses(){
+const now=new Date(),today=ymd(now),mins=now.getHours()*60+now.getMinutes();
+if(!D.students.length)return;
+let changed=false;
+daySlots(today).forEach((sl,i)=>{
+const end=slotEndMinutes(sl);
+if(end===null||mins<end)return;
+D.att=D.att||{};D.att[today]=D.att[today]||{};D.att[today][i]=D.att[today][i]||{};
+D.students.forEach(s=>{
+if(sl[s.b]===undefined&&!sl.s)return;
+if(D.att[today][i][s.id]===undefined){D.att[today][i][s.id]=0;changed=true}
+});
+});
+if(changed){save();if(tab==="mark"&&date===today)render()}
+}
+
 function extraOptions(type){return ORDER.filter(k=>type==="Lab"?/ Lab$/.test(k):!/ Lab$|Postings/.test(k));}
 function render(){
 document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
@@ -569,4 +593,8 @@ $.innerHTML=h;$.querySelector(".cards").after($.lastElementChild);const cp=$.que
 $.querySelectorAll(".sr").forEach(e=>e.onclick=()=>{sel=e.dataset.id;render();scrollTo(0,0)})}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;$.classList.remove("anim");void $.offsetWidth;$.classList.add("anim");render()});
 render();
+autoMarkExpiredClasses();
+setInterval(autoMarkExpiredClasses,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoMarkExpiredClasses()});
+window.addEventListener("focus",autoMarkExpiredClasses);
 </script></body></html>
