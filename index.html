@@ -377,6 +377,7 @@ function commitAttendanceChange(label,change){const before=snapshotSlot(date,si)
 function undoAttendanceChange(){if(!undoAction)return;const u=undoAction;D.att=D.att||{};D.att[u.date]=D.att[u.date]||{};if(u.before)D.att[u.date][u.si]=u.before;else delete D.att[u.date][u.si];if(!Object.keys(D.att[u.date]).length)delete D.att[u.date];undoAction=null;save();render();}
 const $=document.getElementById("app");
 const subOf=(sl,st)=>sl.s||sl[st.b];
+const hasClassFor=(student,slot,dt)=>{const st=at(student,dt);return Boolean(slot&&(slot.s||slot[st.b]));};
 const at=(s,dt)=>({...s,b:((D.old||{})[s.id]||{})[dt]||s.b});
 const ORDER=[];Object.keys(T).forEach(d=>T[d].forEach(x=>[x.s,x.A,x.B].forEach(n=>{if(n&&!ORDER.includes(n))ORDER.push(n)})));
 let vb="A",nb=null,addingExtra=false;
@@ -404,7 +405,7 @@ const end=slotEndMinutes(sl);
 if(end===null||mins<end)return;
 D.att=D.att||{};D.att[today]=D.att[today]||{};D.att[today][i]=D.att[today][i]||{};
 D.students.forEach(s=>{
-if(sl[s.b]===undefined&&!sl.s)return;
+if(!hasClassFor(s,sl,today))return;
 if(D.att[today][i][s.id]===undefined){D.att[today][i][s.id]=0;changed=true}
 });
 });
@@ -424,7 +425,7 @@ const periods=[
 ["28 Jun – 27 Jul 2027","PEDO"],
 ["28 Jul – 26 Aug 2027","PERIO"]
 ];
-$.innerHTML=`<div class="panel"><h2>3rd BDS Clinical Postings · 2026–2028</h2><div class="mut">Official rotation chart · Batch D (Roll Nos. 34–44)</div><div class="bar" style="margin-top:12px"><span class="chip on">Batch D</span><span class="chip">Akhil &amp; Bhavana</span></div><div class="row"><div class="n"><b>JAMANDLA AKHIL CHANDRA</b><small>Roll No. 2402112038 · Serial No. 33</small></div></div><div class="row"><div class="n"><b>KONKEESA BHAVANA GOUD</b><small>Roll No. 2402112044 · Serial No. 37</small></div></div><p class="mut">Both students are assigned to Batch D and follow the same posting rotation.</p></div><div class="panel"><h2>Batch D posting schedule</h2>${periods.map((p,i)=>`<div class="pay"><div><b>${p[1]}</b><div class="mut">${p[0]}</div></div><span class="fs paid">${i+1}/9</span></div>`).join("")}<p class="mut" style="margin-top:10px">Department abbreviations are shown exactly as printed in the institute chart.</p></div>`;
+$.innerHTML=`<div class="panel"><h2>3rd BDS Clinical Postings · 2026–2028</h2><div class="mut">Official rotation chart · Batch D (Serial Nos. 29–37)</div><div class="bar" style="margin-top:12px"><span class="chip on">Batch D</span><span class="chip">Akhil &amp; Bhavana</span></div><div class="row"><div class="n"><b>JAMANDLA AKHIL CHANDRA</b><small>Roll No. 2402112038 · Serial No. 33</small></div></div><div class="row"><div class="n"><b>KONKEESA BHAVANA GOUD</b><small>Roll No. 2402112044 · Serial No. 37</small></div></div><p class="mut">Akhil Chandra (Serial No. 33) and Bhavana Goud (Serial No. 37) are listed in this posting group. Their university roll numbers are shown separately above.</p></div><div class="panel"><h2>Batch D posting schedule</h2>${periods.map((p,i)=>`<div class="pay"><div><b>${p[1]}</b><div class="mut">${p[0]}</div></div><span class="fs paid">${i+1}/9</span></div>`).join("")}<p class="mut" style="margin-top:10px">Department abbreviations are shown exactly as printed in the institute chart.</p></div>`;
 }
 function render(){
 document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
@@ -438,15 +439,15 @@ if(si>=sl.length)si=0;
 h+=`<div class="slots">`+sl.map((x,i)=>`<button class="slot ${i==si?"on":""} ${x.extra?"extra-slot":""}" data-i="${i}"><b>${x.t}${(()=>{const d=(D.att[date]||{})[i]||{};return vis().length&&vis().every(s=>d[s.id]!==undefined)?" ✓":""})()}</b><small>${lbl(x)}</small></button>`).join("")+`</div>`;
 const cur=sl[si],rec=((D.att[date]||{})[si])||{};
 if(!vis().length)h+=`<div class="off">Add students in the Students tab to begin marking attendance.</div>`;
-else{const V=vis(),p=V.filter(s=>rec[s.id]===1).length,a=V.filter(s=>rec[s.id]===0).length,u=V.length-p-a,M=stats().m;
-h+=`<div class="bar sticky"><button class="btn pri" id="allp">Mark all present</button><button class="btn" id="clr">Clear all</button>${undoAction?`<button class="btn" id="undoAttendance" style="border:1px solid var(--gold,#b89a52);color:var(--navy,#14213d)">↶ Undo</button>`:""}<span class="cnt"><i class="c1">${p} P</i><i class="c2">${a} A</i><i class="c3">${u} left</i></span></div>`;
-h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b}${cur.s?"":" · "+esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div>${rec[s.id]===0?`<button class="btn absent-msg" data-message="${s.id}" type="button">✉ Send message</button>`:""}</div>`).join("")}
+else{const V=vis().filter(s=>hasClassFor(s,sl[si],date)),p=V.filter(s=>rec[s.id]===1).length,a=V.filter(s=>rec[s.id]===0).length,u=V.length-p-a,M=stats().m;
+h+=V.length?`<div class="bar sticky"><button class="btn pri" id="allp">Mark all present</button><button class="btn" id="clr">Clear all</button>${undoAction?`<button class="btn" id="undoAttendance" style="border:1px solid var(--gold,#b89a52);color:var(--navy,#14213d)">↶ Undo</button>`:""}<span class="cnt"><i class="c1">${p} P</i><i class="c2">${a} A</i><i class="c3">${u} left</i></span></div>`;
+h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b}${cur.s?"":" · "+esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div>${rec[s.id]===0?`<button class="btn absent-msg" data-message="${s.id}" type="button">✉ Send message</button>`:""}</div>`).join(""):`<div class="off">No class is scheduled for Batch ${vb} in this time slot.</div>`}
 $.innerHTML=h;bind();bindExtraForm();
 $.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{si=+b.dataset.i;render()});
 const set=(id,v)=>{D.att[date]=D.att[date]||{};D.att[date][si]=D.att[date][si]||{};if(v===null)delete D.att[date][si][id];else D.att[date][si][id]=v};
 $.querySelectorAll(".pa button").forEach(b=>b.onclick=()=>{const id=b.dataset.s,v=+b.dataset.v;commitAttendanceChange("Student attendance",()=>set(id,rec[id]===v?null:v))});
 $.querySelectorAll("[data-message]").forEach(b=>b.onclick=()=>{const s=D.students.find(x=>x.id===b.dataset.message);if(!s)return;const f=s.f||{},raw=f.pphone||f.phone||f.ephone||"",phone=raw.replace(/\\D/g,"");const subject=subOf(cur,at(s,date));const subjectStats=(stats().m[s.id]||{})[subject]||[0,0];const subjectPct=subjectStats[1]?Math.floor(subjectStats[0]*100/subjectStats[1]):0;const dateText=date.split("-").reverse().join("/");const message=`Dear Parent/Guardian,\n\nThis is to inform you that *${s.n.toUpperCase()}* (Batch ${s.b}) was marked absent for *${subject}* on ${dateText} (${cur.t}).\n\nCurrent attendance in *${subject}*: *${subjectPct}%* (${subjectStats[0]} of ${subjectStats[1]} classes attended).\n\nKindly check and ensure regular attendance.\n\n— BDS Attendance`;const url="intent://send?phone="+(phone?phone.replace(/^0+/,""): "")+"&text="+encodeURIComponent(message)+"#Intent;scheme=whatsapp;package=com.whatsapp;end";window.location.href=url;});
-const ap=document.getElementById("allp");if(ap){ap.onclick=()=>commitAttendanceChange("Mark all present",()=>{vis().forEach(s=>{if(rec[s.id]===undefined)set(s.id,1)})});
+const ap=document.getElementById("allp");if(ap){ap.onclick=()=>commitAttendanceChange("Mark all present",()=>{V.forEach(s=>{if(rec[s.id]===undefined)set(s.id,1)})});
 document.getElementById("clr").onclick=()=>commitAttendanceChange("Clear attendance",()=>{const r=(D.att[date]||{})[si];if(r)vis().forEach(s=>delete r[s.id])});
 const ub=document.getElementById("undoAttendance");if(ub)ub.onclick=undoAttendanceChange;}}
 function bindExtraForm(){const t=document.getElementById("toggleExtra");if(t)t.onclick=()=>{addingExtra=!addingExtra;render()};const c=document.getElementById("cancelExtra");if(c)c.onclick=()=>{addingExtra=false;render()};const ty=document.getElementById("exType"),ss=document.getElementById("exSubject");if(ty&&ss)ty.onchange=()=>{ss.innerHTML=extraOptions(ty.value).map(x=>`<option>${esc(x)}</option>`).join("")};const a=document.getElementById("saveExtra");if(a)a.onclick=()=>{const type=ty.value,subject=(document.getElementById("exCustom").value.trim()||ss.value||"").trim();if(!subject)return;D.extra=D.extra||{};D.extra[date]=D.extra[date]||[];D.extra[date].push({t:"Additional",s:subject,kind:type});save();addingExtra=false;si=(T[dayOf()]||[]).length+D.extra[date].length-1;render()}}
@@ -509,7 +510,7 @@ function normalizeSubjectName(k){const v=String(k??"").trim();return !v||v.toLow
 function groupTotals(subjectMap){const out={Theory:[0,0],Lab:[0,0],"Clinical postings":[0,0]};Object.entries(subjectMap||{}).forEach(([k,v])=>{const o=out[attendanceGroup(k)];o[0]+=v[0];o[1]+=v[1]});return out}
 function stats(){const all=new Set(),m={};
 D.students.forEach(s=>m[s.id]={});
-Object.entries(D.att).forEach(([dt,slots])=>{const dow=new Date(dt+"T00:00:00").getDay();Object.entries(slots).forEach(([i,r])=>{const sl=daySlots(dt)[i];if(!sl)return;Object.entries(r).forEach(([id,v])=>{const s=D.students.find(x=>x.id==id);if(!s)return;const rawSubject=subOf(sl,at(s,dt));const sb=normalizeSubjectName(rawSubject);all.add(sb);const o=m[id][sb]=m[id][sb]||[0,0];o[1]++;if(v)o[0]++})})});
+Object.entries(D.att).forEach(([dt,slots])=>{const dow=new Date(dt+"T00:00:00").getDay();Object.entries(slots).forEach(([i,r])=>{const sl=daySlots(dt)[i];if(!sl)return;Object.entries(r).forEach(([id,v])=>{const s=D.students.find(x=>x.id==id);if(!s)return;const rawSubject=subOf(sl,at(s,dt));if(!rawSubject&&!sl.s) return;const sb=normalizeSubjectName(rawSubject);all.add(sb);const o=m[id][sb]=m[id][sb]||[0,0];o[1]++;if(v)o[0]++})})});
 return{subs:[...all].sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)),m}}
 function rep(){
 const S=stats(),m=S.m,subs=S.subs.filter(k=>vis().some(s=>m[s.id][k]));
