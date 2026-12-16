@@ -369,7 +369,7 @@ const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturda
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let D={students:[],att:{}},tab="mark",date=ymd(new Date()),si=0,subj="All";
 try{const r=localStorage.getItem("bds-att");if(r)D=JSON.parse(r)}catch(e){}
-D.students.forEach(s=>{const n=String(s.n||"").toLowerCase();if((n.startsWith("akhil")||n.startsWith("bhavana"))&&s.b==="A")s.b="D";});
+let rosterBatchFixed=false;D.students.forEach(s=>{const n=String(s.n||"").toLowerCase();if((n.startsWith("akhil")||n.startsWith("bhavana"))&&s.b==="A"){s.b="D";rosterBatchFixed=true;}});if(rosterBatchFixed){try{localStorage.setItem("bds-att",JSON.stringify(D))}catch(e){}}
 const save=()=>{try{localStorage.setItem("bds-att",JSON.stringify(D))}catch(e){}};
 let undoAction=null;
 function snapshotSlot(dt,idx){const r=((D.att||{})[dt]||{})[idx];return r?JSON.parse(JSON.stringify(r)):null;}
