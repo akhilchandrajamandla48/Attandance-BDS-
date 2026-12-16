@@ -509,7 +509,7 @@ function attendanceGroup(k){return / Lab$/.test(k)?"Lab":/Postings/.test(k)?"Cli
 function groupTotals(subjectMap){const out={Theory:[0,0],Lab:[0,0],"Clinical postings":[0,0]};Object.entries(subjectMap||{}).forEach(([k,v])=>{const o=out[attendanceGroup(k)];o[0]+=v[0];o[1]+=v[1]});return out}
 function stats(){const all=new Set(),m={};
 D.students.forEach(s=>m[s.id]={});
-Object.entries(D.att).forEach(([dt,slots])=>{const dow=new Date(dt+"T00:00:00").getDay();Object.entries(slots).forEach(([i,r])=>{const sl=daySlots(dt)[i];if(!sl)return;Object.entries(r).forEach(([id,v])=>{const s=D.students.find(x=>x.id==id);if(!s)return;const sb=subOf(sl,at(s,dt));all.add(sb);const o=m[id][sb]=m[id][sb]||[0,0];o[1]++;if(v)o[0]++})})});
+Object.entries(D.att).forEach(([dt,slots])=>{const dow=new Date(dt+"T00:00:00").getDay();Object.entries(slots).forEach(([i,r])=>{const sl=daySlots(dt)[i];if(!sl)return;Object.entries(r).forEach(([id,v])=>{const s=D.students.find(x=>x.id==id);if(!s)return;const rawSubject=subOf(sl,at(s,dt));const sb=rawSubject===undefined||rawSubject===null||rawSubject===""||rawSubject==="undefined"?"Oral Pathology Lab":rawSubject;all.add(sb);const o=m[id][sb]=m[id][sb]||[0,0];o[1]++;if(v)o[0]++})})});
 return{subs:[...all].sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)),m}}
 function rep(){
 const S=stats(),m=S.m,subs=S.subs.filter(k=>vis().some(s=>m[s.id][k]));
