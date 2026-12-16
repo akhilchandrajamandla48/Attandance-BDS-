@@ -359,7 +359,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 const T={
 1:[{t:"9–10",s:"General Medicine"},{t:"10–11",s:"Oral Pathology"},{t:"11–1",A:"General Surgery",B:"General Medicine"},{t:"2–4",s:"Clinical Postings"}],
 2:[{t:"9–10",s:"Periodontics"},{t:"10–11",s:"General Surgery"},{t:"11–12",s:"General Medicine"},{t:"12–1",A:"General Surgery",B:"General Medicine"},{t:"2–4",s:"Clinical Postings"}],
-3:[{t:"9–10",A:"Oral Pathology Lab",B:"Orthodontics Lab"},{t:"10–11",s:"Prosthodontics"},{t:"11–12",s:"Oral Pathology"},{t:"12–1",A:"Oral Pathology Lab",B:"Orthodontics Lab"},{t:"2–4",s:"Clinical Postings"}],
+3:[{t:"9–10",A:"Oral Pathology Lab",B:"Orthodontics Lab"},{t:"10–11",s:"Prosthodontics"},{t:"11–12",s:"Oral Pathology"},{t:"12–1",B:"Orthodontics Lab"},{t:"2–4",s:"Clinical Postings"}],
 4:[{t:"9–10",s:"Oral Pathology"},{t:"10–11",s:"General Surgery"},{t:"11–1",A:"Orthodontics Lab",B:"Oral Pathology Lab"},{t:"2–4",s:"Clinical Postings"}],
 5:[{t:"9–10",s:"Orthodontics"},{t:"10–11",s:"Conservative Dentistry"},{t:"11–12",s:"Oral Surgery"},{t:"12–1",s:"Oral Medicine"},{t:"2–4",s:"Clinical Postings"}],
 6:[{t:"9–10",s:"Pedodontics"},{t:"10–11",s:"Community Dentistry"},{t:"11–1",A:"General Medicine",B:"General Surgery"},{t:"2–4",s:"Clinical Postings"}]};
@@ -379,7 +379,7 @@ const ORDER=[];Object.keys(T).forEach(d=>T[d].forEach(x=>[x.s,x.A,x.B].forEach(n
 let vb="A",nb=null,addingExtra=false;
 const wn=(M,s,cur)=>{const o=(M[s.id]||{})[subOf(cur,s)];return o&&o[1]&&o[0]/o[1]<.75?`<span class="wn">⚠ ${Math.floor(o[0]*100/o[1])}% in this subject</span>`:""};
 const vis=()=>D.students.filter(s=>vb=="All"||s.b==vb);
-const lbl=x=>x.s?esc(x.s):vb=="All"?"A: "+esc(x.A)+"<br>B: "+esc(x.B):esc(x[vb]);
+const lbl=x=>x.s?esc(x.s):vb=="All"?[x.A?"A: "+esc(x.A):"",x.B?"B: "+esc(x.B):""].filter(Boolean).join("<br>"):esc(x[vb]||"—");
 const av=s=>`<div class="av ${s.b=="B"?"b":""}">${esc(s.n.split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase())}</div>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dayOf(){return new Date(date+"T00:00:00").getDay()}
