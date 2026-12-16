@@ -369,19 +369,21 @@ const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturda
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let D={students:[],att:{}},tab="mark",date=ymd(new Date()),si=0,subj="All";
 try{const r=localStorage.getItem("bds-att");if(r)D=JSON.parse(r)}catch(e){}
+D.students.forEach(s=>{const n=String(s.n||"").toLowerCase();if((n.startsWith("akhil")||n.startsWith("bhavana"))&&s.b==="A")s.b="D";});
 const save=()=>{try{localStorage.setItem("bds-att",JSON.stringify(D))}catch(e){}};
 let undoAction=null;
 function snapshotSlot(dt,idx){const r=((D.att||{})[dt]||{})[idx];return r?JSON.parse(JSON.stringify(r)):null;}
 function commitAttendanceChange(label,change){const before=snapshotSlot(date,si);change();undoAction={date,si,before,label};save();render();}
 function undoAttendanceChange(){if(!undoAction)return;const u=undoAction;D.att=D.att||{};D.att[u.date]=D.att[u.date]||{};if(u.before)D.att[u.date][u.si]=u.before;else delete D.att[u.date][u.si];if(!Object.keys(D.att[u.date]).length)delete D.att[u.date];undoAction=null;save();render();}
 const $=document.getElementById("app");
-const subOf=(sl,st)=>sl.s||sl[st.b];
+const postingFor=(dt,b)=>{if(b!=="D")return "Clinical Postings";const d=dt;const periods=[["2026-11-30","2026-12-29","Oral & Maxillofacial Surgery (OMFS)"],["2026-12-30","2027-01-28","Conservative Dentistry"],["2027-01-29","2027-02-27","Prosthodontics"],["2027-02-28","2027-03-29","Oral Medicine & Radiology (OMR)"],["2027-03-30","2027-04-28","Public Health Dentistry (PHD)"],["2027-04-29","2027-05-28","Oral Medicine / OMFP"],["2027-05-29","2027-06-27","Orthodontics"],["2027-06-28","2027-07-27","Pedodontics"],["2027-07-28","2027-08-26","Periodontics"]];const p=periods.find(x=>d>=x[0]&&d<=x[1]);return p?p[2]:"Clinical Postings";};
+const subOf=(sl,st)=>sl.s==="Clinical Postings"?postingFor(date,st.b):(sl.s||sl[st.b]);
 const at=(s,dt)=>({...s,b:((D.old||{})[s.id]||{})[dt]||s.b});
 const ORDER=[];Object.keys(T).forEach(d=>T[d].forEach(x=>[x.s,x.A,x.B].forEach(n=>{if(n&&!ORDER.includes(n))ORDER.push(n)})));
 let vb="A",nb=null,addingExtra=false;
 const wn=(M,s,cur)=>{const o=(M[s.id]||{})[subOf(cur,s)];return o&&o[1]&&o[0]/o[1]<.75?`<span class="wn">⚠ ${Math.floor(o[0]*100/o[1])}% in this subject</span>`:""};
 const vis=()=>D.students.filter(s=>vb=="All"||s.b==vb);
-const lbl=x=>x.s?esc(x.s):vb=="All"?[x.A?"A: "+esc(x.A):"",x.B?"B: "+esc(x.B):""].filter(Boolean).join("<br>"):esc(x[vb]||"—");
+const lbl=x=>x.s?(x.s==="Clinical Postings"&&vb==="D"?esc(postingFor(date,"D")):esc(x.s)):vb=="All"?[x.A?"A: "+esc(x.A):"",x.B?"B: "+esc(x.B):""].filter(Boolean).join("<br>"):esc(x[vb]||"—");
 const av=s=>`<div class="av ${s.b=="B"?"b":""}">${esc(s.n.split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase())}</div>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dayOf(){return new Date(date+"T00:00:00").getDay()}
@@ -427,7 +429,7 @@ $.innerHTML=`<div class="panel"><h2>3rd BDS Clinical Postings · 2026–2028</h2
 }
 function render(){
 document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
-const c=document.getElementById("vb");c.style.display=["stu","post"].includes(tab)?"none":"flex";c.innerHTML=["A","B","All"].map(x=>`<button class="chip ${vb==x?"on":""}" data-v="${x}">${x=="All"?"All batches":"Batch "+x}</button>`).join("");c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{vb=b.dataset.v;si=0;render()});
+const c=document.getElementById("vb");c.style.display=["stu","post"].includes(tab)?"none":"flex";c.innerHTML=["A","B","D","All"].map(x=>`<button class="chip ${vb==x?"on":""}" data-v="${x}">${x=="All"?"All batches":"Batch "+x}</button>`).join("");c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{vb=b.dataset.v;si=0;render()});
 if(tab=="mark")mark();else if(tab=="dash")dash();else if(tab=="stu")stu();else if(tab=="post")postings();else rep();}
 function mark(){
 const sl=daySlots(date);let h=`<div class="daynav"><button class="btn" id="pd" aria-label="Previous day">‹</button><div class="dn"><input type="date" id="dt" value="${date}" max="${ymd(new Date())}" aria-label="Attendance date"><span>${DAYS[dayOf()]}${date==ymd(new Date())?" · Today":""}</span></div><button class="btn" id="nd" aria-label="Next day">›</button></div>`;
@@ -439,7 +441,7 @@ const cur=sl[si],rec=((D.att[date]||{})[si])||{};
 if(!vis().length)h+=`<div class="off">Add students in the Students tab to begin marking attendance.</div>`;
 else{const V=vis(),p=V.filter(s=>rec[s.id]===1).length,a=V.filter(s=>rec[s.id]===0).length,u=V.length-p-a,M=stats().m;
 h+=`<div class="bar sticky"><button class="btn pri" id="allp">Mark all present</button><button class="btn" id="clr">Clear all</button>${undoAction?`<button class="btn" id="undoAttendance" style="border:1px solid var(--gold,#b89a52);color:var(--navy,#14213d)">↶ Undo</button>`:""}<span class="cnt"><i class="c1">${p} P</i><i class="c2">${a} A</i><i class="c3">${u} left</i></span></div>`;
-h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b}${cur.s?"":" · "+esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div>${rec[s.id]===0?`<button class="btn absent-msg" data-message="${s.id}" type="button">✉ Send message</button>`:""}</div>`).join("")}
+h+=vis().map(s=>`<div class="row ${rec[s.id]===1?"mp":rec[s.id]===0?"ma":""}">${av(s)}<div class="n">${esc(s.n)}<small>Batch ${s.b} · ${esc(subOf(cur,s))}${wn(M,s,cur)}</small></div><div class="pa"><button class="p ${rec[s.id]===1?"on":""}" aria-label="Present" aria-pressed="${rec[s.id]===1}" data-s="${s.id}" data-v="1">P</button><button class="a ${rec[s.id]===0?"on":""}" aria-label="Absent" aria-pressed="${rec[s.id]===0}" data-s="${s.id}" data-v="0">A</button></div>${rec[s.id]===0?`<button class="btn absent-msg" data-message="${s.id}" type="button">✉ Send message</button>`:""}</div>`).join("")}
 $.innerHTML=h;bind();bindExtraForm();
 $.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{si=+b.dataset.i;render()});
 const set=(id,v)=>{D.att[date]=D.att[date]||{};D.att[date][si]=D.att[date][si]||{};if(v===null)delete D.att[date][si][id];else D.att[date][si][id]=v};
@@ -492,7 +494,7 @@ save();adding=false;vb=b;pf=id;render();scrollTo(0,0)}}
 function stu(){
 if(adding){addForm();return}
 if(pf){const s=D.students.find(x=>x.id==pf);if(s){profile(s);return}pf=null}
-$.innerHTML=`<button class="btn pri" id="nw" style="width:100%;margin-bottom:10px">Register new student</button><details style="margin-bottom:10px"><summary class="mut">Quick registration (names only)</summary><div class="mut" style="margin:6px 0">Choose a batch, then enter student names, one per line.</div><div class="chips" id="nb"><button class="chip ${nb=="A"?"on":""}" data-nb="A">Batch A</button><button class="chip ${nb=="B"?"on":""}" data-nb="B">Batch B</button></div><div class="mut" id="nm" style="color:var(--no);margin-bottom:6px"></div><textarea id="ta" rows="5" placeholder="Anusha Reddy&#10;Ravi Kumar"></textarea><div class="bar"><button class="btn pri" id="add">Add students</button></div></details>`+
+$.innerHTML=`<button class="btn pri" id="nw" style="width:100%;margin-bottom:10px">Register new student</button><details style="margin-bottom:10px"><summary class="mut">Quick registration (names only)</summary><div class="mut" style="margin:6px 0">Choose a batch, then enter student names, one per line.</div><div class="chips" id="nb"><button class="chip ${nb=="A"?"on":""}" data-nb="A">Batch A</button><button class="chip ${nb=="B"?"on":""}" data-nb="B">Batch B</button><button class="chip ${nb=="D"?"on":""}" data-nb="D">Batch D</button></div><div class="mut" id="nm" style="color:var(--no);margin-bottom:6px"></div><textarea id="ta" rows="5" placeholder="Anusha Reddy&#10;Ravi Kumar"></textarea><div class="bar"><button class="btn pri" id="add">Add students</button></div></details>`+
 (D.students.length?D.students.map(s=>`<div class="row">${av(s)}<div class="n" data-p="${s.id}" style="cursor:pointer">${esc(s.n)}<small>${feeLine(s)}</small></div><button class="btn" data-b="${s.id}">Batch ${s.b}</button><button class="btn" data-x="${s.id}" aria-label="Remove">✕</button></div>`).join(""):`<div class="off">No students have been added yet.</div>`)+`${(()=>{let T=0,P=0;D.students.forEach(s=>{const f=feeSt(s);T+=f.tot;P+=f.bal>0?f.bal:0});return `<div class="panel" style="margin-top:12px"><h2>Fee summary</h2><div class="cards"><div class="cd"><b>${D.students.length}</b><span>Students</span></div><div class="cd"><b>${fmt(T)}</b><span>Total fee</span></div><div class="cd"><b>${fmt(T-P)}</b><span>Collected</span></div><div class="cd"><b>${fmt(P)}</b><span>Pending</span></div></div><div class="mut" style="margin-bottom:6px">Tap a student name above to open their full profile.</div><div class="bar"><button class="btn" id="db">Copy student list (CSV)</button><button class="btn" id="dbp">Copy payments (CSV)</button></div></div>`})()}<div class="panel" style="margin-top:12px"><h2>Backup</h2><div class="mut" style="margin-bottom:6px">Data is saved only in this browser. Copy a backup to keep it safe or move it to another device.</div><div class="bar"><button class="btn" id="bk">Copy backup</button><button class="btn" id="rs">Restore</button></div><textarea id="bt" rows="3" style="display:none" placeholder="Paste backup here, then tap Restore again"></textarea></div>`;
 $.querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>{nb=b.dataset.nb;$.querySelectorAll("[data-nb]").forEach(x=>x.classList.toggle("on",x==b));document.getElementById("nm").textContent=""});
 document.getElementById("nw").onclick=()=>{adding=true;render();scrollTo(0,0)};
