@@ -350,9 +350,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .subject-chart-row .t{height:11px;border-radius:20px;overflow:hidden;background:#e9edf2}
 .subject-chart-row .f{height:100%;border-radius:20px;transition:width .25s ease}
 
-.absent-msg{min-height:34px;padding:6px 9px;border-color:#b8c9dd;background:#eef4fb;color:#17365d;font-size:11px;white-space:nowrap}.row .absent-msg{flex:0 0 auto}@media(max-width:420px){.row .absent-msg{padding:6px 7px;font-size:10px}}</style></head><body>
+.absent-msg{min-height:34px;padding:6px 9px;border-color:#b8c9dd;background:#eef4fb;color:#17365d;font-size:11px;white-space:nowrap}.row .absent-msg{flex:0 0 auto}@media(max-width:420px){.row .absent-msg{padding:6px 7px;font-size:10px}}
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tab{font-size:12px;padding-left:2px;padding-right:2px}
+</style></head><body>
 <div class="hero"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><h1 class="hero-title">BDS Attendance</h1><div>III BDS · Academic Year 2026–2027</div></div>
-<div class="tabs"><button class="tab on" data-t="mark">Attendance</button><button class="tab" data-t="dash">Dashboard</button><button class="tab" data-t="stu">Students</button><button class="tab" data-t="rep">Reports</button></div>
+<div class="tabs"><button class="tab on" data-t="mark">Attendance</button><button class="tab" data-t="dash">Dashboard</button><button class="tab" data-t="stu">Students</button><button class="tab" data-t="rep">Reports</button><button class="tab" data-t="post">Postings</button></div>
 <div class="chips" id="vb"></div>
 <div id="app"></div>
 <script>
@@ -409,10 +411,24 @@ if(changed){save();if(tab==="mark"&&date===today)render()}
 }
 
 function extraOptions(type){return ORDER.filter(k=>type==="Lab"?/ Lab$/.test(k):!/ Lab$|Postings/.test(k));}
+function postings(){
+const periods=[
+["30 Nov – 29 Dec 2026","OMFS"],
+["30 Dec 2026 – 28 Jan 2027","CONS"],
+["29 Jan – 27 Feb 2027","PROSTHO"],
+["28 Feb – 29 Mar 2027","OMR"],
+["30 Mar – 28 Apr 2027","PHD"],
+["29 Apr – 28 May 2027","OMFP"],
+["29 May – 27 Jun 2027","ORTHO"],
+["28 Jun – 27 Jul 2027","PEDO"],
+["28 Jul – 26 Aug 2027","PERIO"]
+];
+$.innerHTML=`<div class="panel"><h2>3rd BDS Clinical Postings · 2026–2028</h2><div class="mut">Official rotation chart · Batch D (Roll Nos. 34–44)</div><div class="bar" style="margin-top:12px"><span class="chip on">Batch D</span><span class="chip">Akhil &amp; Bhavana</span></div><div class="row"><div class="n"><b>JAMANDLA AKHIL CHANDRA</b><small>Roll No. 2402112038 · Serial No. 33</small></div></div><div class="row"><div class="n"><b>KONKEESA BHAVANA GOUD</b><small>Roll No. 2402112044 · Serial No. 37</small></div></div><p class="mut">Both students are assigned to Batch D and follow the same posting rotation.</p></div><div class="panel"><h2>Batch D posting schedule</h2>${periods.map((p,i)=>`<div class="pay"><div><b>${p[1]}</b><div class="mut">${p[0]}</div></div><span class="fs paid">${i+1}/9</span></div>`).join("")}<p class="mut" style="margin-top:10px">Department abbreviations are shown exactly as printed in the institute chart.</p></div>`;
+}
 function render(){
 document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
-const c=document.getElementById("vb");c.style.display=tab=="stu"?"none":"flex";c.innerHTML=["A","B","All"].map(x=>`<button class="chip ${vb==x?"on":""}" data-v="${x}">${x=="All"?"All batches":"Batch "+x}</button>`).join("");c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{vb=b.dataset.v;si=0;render()});
-if(tab=="mark")mark();else if(tab=="dash")dash();else if(tab=="stu")stu();else rep();}
+const c=document.getElementById("vb");c.style.display=["stu","post"].includes(tab)?"none":"flex";c.innerHTML=["A","B","All"].map(x=>`<button class="chip ${vb==x?"on":""}" data-v="${x}">${x=="All"?"All batches":"Batch "+x}</button>`).join("");c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{vb=b.dataset.v;si=0;render()});
+if(tab=="mark")mark();else if(tab=="dash")dash();else if(tab=="stu")stu();else if(tab=="post")postings();else rep();}
 function mark(){
 const sl=daySlots(date);let h=`<div class="daynav"><button class="btn" id="pd" aria-label="Previous day">‹</button><div class="dn"><input type="date" id="dt" value="${date}" max="${ymd(new Date())}" aria-label="Attendance date"><span>${DAYS[dayOf()]}${date==ymd(new Date())?" · Today":""}</span></div><button class="btn" id="nd" aria-label="Next day">›</button></div>`;
  h+=`<div class="panel"><button class="btn pri" id="toggleExtra" style="width:100%">＋ Add additional class</button>${addingExtra?`<div style="margin-top:10px"><label class="fl"><span>Class type</span><select id="exType"><option value="Theory">Theory</option><option value="Lab">Lab</option></select></label><label class="fl"><span>Subject</span><select id="exSubject">${extraOptions("Theory").map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><label class="fl"><span>Or enter another subject</span><input id="exCustom" placeholder="Optional custom subject name"></label><div class="bar"><button class="btn pri" id="saveExtra">Add class</button><button class="btn" id="cancelExtra">Cancel</button></div></div>`:""}</div>`;
