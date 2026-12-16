@@ -386,7 +386,7 @@ function commitAttendanceChange(label,change){const before=snapshotSlot(date,si)
 function undoAttendanceChange(){if(!undoAction)return;const u=undoAction;D.att=D.att||{};D.att[u.date]=D.att[u.date]||{};if(u.before)D.att[u.date][u.si]=u.before;else delete D.att[u.date][u.si];if(!Object.keys(D.att[u.date]).length)delete D.att[u.date];undoAction=null;save();render();}
 const $=document.getElementById("app");
 const subOf=(sl,st)=>sl.s||sl[st.b];
-const hasClassFor=(student,slot,dt)=>{const st=at(student,dt);return Boolean(slot&&(slot.s||slot[st.b]));};
+const hasClassFor=(student,slot,dt)=>{const day=new Date(dt+"T00:00:00").getDay();if(day===3&&slot&&slot.t==="9–10")return student.b==="A";const st=at(student,dt);return Boolean(slot&&(slot.s||slot[st.b]));};
 const at=(s,dt)=>({...s,b:((D.old||{})[s.id]||{})[dt]||s.b});
 const ORDER=[];Object.keys(T).forEach(d=>T[d].forEach(x=>[x.s,x.A,x.B].forEach(n=>{if(n&&!ORDER.includes(n))ORDER.push(n)})));
 let vb="A",nb=null,addingExtra=false;
