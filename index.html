@@ -564,7 +564,7 @@ function detail(r,m){
 /* Rebuild this student's subject totals directly from their own saved records.
    This prevents batch-wide totals or another student's chart values leaking into this profile. */
 const personal={};
-Object.values(T).forEach(d=>d.forEach(x=>{const k=normalizeSubjectName(subOf(x,r.s));personal[k]=personal[k]||[0,0]}));
+Object.values(T).forEach(d=>d.forEach(x=>{const raw=subOf(x,at(r.s,date));if(!raw)return;const k=normalizeSubjectName(raw);personal[k]=personal[k]||[0,0]}));
 Object.entries(D.att||{}).forEach(([dt,slots])=>{
  const L=daySlots(dt);
  Object.entries(slots||{}).forEach(([i,records])=>{
