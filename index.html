@@ -392,7 +392,9 @@ const ORDER=[];Object.keys(T).forEach(d=>T[d].forEach(x=>[x.s,x.A,x.B].forEach(n
 let vb="A",nb=null,addingExtra=false;
 const wn=(M,s,cur)=>{const o=(M[s.id]||{})[subOf(cur,s)];return o&&o[1]&&o[0]/o[1]<.75?`<span class="wn">⚠ ${Math.floor(o[0]*100/o[1])}% in this subject</span>`:""};
 const vis=()=>D.students.filter(s=>vb=="All"||s.b==vb);
+const postingForDate=dt=>{const periods=[["2026-11-30","2026-12-29","OMFS"],["2026-12-30","2027-01-28","CONS"],["2027-01-29","2027-02-27","PROSTHO"],["2027-02-28","2027-03-29","OMR"],["2027-03-30","2027-04-28","PHD"],["2027-04-29","2027-05-28","OMFP"],["2027-05-29","2027-06-27","ORTHO"],["2027-06-28","2027-07-27","PEDO"],["2027-07-28","2027-08-26","PERIO"]];const p=periods.find(x=>dt>=x[0]&&dt<=x[1]);return p?p[2]:"Clinical Postings"};
 const lbl=x=>x.s?esc(x.s):vb=="All"?[x.A?"A: "+esc(x.A):"",x.B?"B: "+esc(x.B):""].filter(Boolean).join("<br>"):esc(x[vb]||"—");
+const slotLabel=(x,dt)=>x.t==="2–4"&&x.s==="Clinical Postings"?esc(postingForDate(dt)+" · Clinical Postings"):lbl(x);
 const av=s=>`<div class="av ${s.b=="B"?"b":""}">${esc(s.n.split(/\s+/).map(w=>w[0]||"").slice(0,2).join("").toUpperCase())}</div>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function dayOf(){return new Date(date+"T00:00:00").getDay()}
@@ -445,7 +447,7 @@ const sl=daySlots(date);let h=`<div class="daynav"><button class="btn" id="pd" a
  h+=`<div class="panel"><button class="btn pri" id="toggleExtra" style="width:100%">＋ Add additional class</button>${addingExtra?`<div style="margin-top:10px"><label class="fl"><span>Class type</span><select id="exType"><option value="Theory">Theory</option><option value="Lab">Lab</option></select></label><label class="fl"><span>Subject</span><select id="exSubject">${extraOptions("Theory").map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><label class="fl"><span>Or enter another subject</span><input id="exCustom" placeholder="Optional custom subject name"></label><div class="bar"><button class="btn pri" id="saveExtra">Add class</button><button class="btn" id="cancelExtra">Cancel</button></div></div>`:""}</div>`;
 if(!sl.length){$.innerHTML=h+`<div class="off">No regular classes are scheduled on this date. You can still add an additional class above.</div>`;bind();bindExtraForm();return}
 if(si>=sl.length)si=0;
-h+=`<div class="slots">`+sl.map((x,i)=>`<button class="slot ${i==si?"on":""} ${x.extra?"extra-slot":""}" data-i="${i}"><b>${x.t}${(()=>{const d=(D.att[date]||{})[i]||{},eligible=vis().filter(s=>hasClassFor(s,x,date));return eligible.length&&eligible.every(s=>d[s.id]!==undefined)?" ✓":""})()}</b><small>${lbl(x)}</small></button>`).join("")+`</div>`;
+h+=`<div class="slots">`+sl.map((x,i)=>`<button class="slot ${i==si?"on":""} ${x.extra?"extra-slot":""}" data-i="${i}"><b>${x.t}${(()=>{const d=(D.att[date]||{})[i]||{},eligible=vis().filter(s=>hasClassFor(s,x,date));return eligible.length&&eligible.every(s=>d[s.id]!==undefined)?" ✓":""})()}</b><small>${slotLabel(x,date)}</small></button>`).join("")+`</div>`;
 const cur=sl[si],rec=((D.att[date]||{})[si])||{};
 if(!vis().length)h+=`<div class="off">Add students in the Students tab to begin marking attendance.</div>`;
 else{const V=vis().filter(s=>hasClassFor(s,sl[si],date)),p=V.filter(s=>rec[s.id]===1).length,a=V.filter(s=>rec[s.id]===0).length,u=V.length-p-a,M=stats().m;
