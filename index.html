@@ -352,8 +352,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .absent-msg{min-height:34px;padding:6px 9px;border-color:#b8c9dd;background:#eef4fb;color:#17365d;font-size:11px;white-space:nowrap}.row .absent-msg{flex:0 0 auto}@media(max-width:420px){.row .absent-msg{padding:6px 7px;font-size:10px}}
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tab{font-size:12px;padding-left:2px;padding-right:2px}
-</style></head><body>
-<div class="hero"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><h1 class="hero-title">BDS Attendance</h1><div>III BDS · Academic Year 2026–2027</div></div>
+.home-clock{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px auto 0;padding:12px 14px;max-width:440px;border:1px solid rgba(255,255,255,.28);border-radius:15px;background:rgba(4,35,31,.24);backdrop-filter:blur(5px);color:#fff}.clock-date{display:flex;flex-direction:column;gap:4px}.clock-date span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.clock-date b{font-size:15px}.clock-time{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.clock-time small{font-size:9px;letter-spacing:.14em;opacity:.8}.clock-time strong{font-size:clamp(21px,5vw,27px);font-variant-numeric:tabular-nums;letter-spacing:.04em}@media(max-width:360px){.home-clock{padding:10px}.clock-date b{font-size:13px}.clock-time strong{font-size:20px}}</style></head><body>
+<div class="hero"><small>Tirumala Institute of Dental Sciences &amp; Research Centre</small><h1 class="hero-title">Akhil’s Attendance</h1><div>III BDS · Academic Year 2026–2027</div><div class="home-clock"><div class="clock-date"><span id="homeDay">—</span><b id="homeDate">—</b></div><div class="clock-time"><small>LIVE TIME</small><strong id="homeTime">00:00:00</strong></div></div></div>
 <div class="tabs"><button class="tab on" data-t="mark">Attendance</button><button class="tab" data-t="dash">Dashboard</button><button class="tab" data-t="stu">Students</button><button class="tab" data-t="rep">Reports</button><button class="tab" data-t="post">Postings</button></div>
 <div class="chips" id="vb"></div>
 <div id="app"></div>
@@ -623,7 +623,7 @@ h+=rows.map(r=>{let x=`<div class="row sr ${r.p!==null&&r.p<75?"low":""}" data-i
 if(sel==r.s.id){const ks=Object.keys(m[r.s.id]).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));x+=`<div class="det"><div class="flex">${donut(r.a,r.t,90)}<div class="mut">${r.a} of ${r.t} classes attended</div></div>${ks.length?ks.map(k=>bar(k,m[r.s.id][k][0],m[r.s.id][k][1])).join(""):`<div class="mut">No classes marked for this student yet</div>`}</div>`}return x}).join("")+`</div>`;
 $.innerHTML=h;$.querySelector(".cards").after($.lastElementChild);const cp=$.querySelector(".calculator-panel");if(cp)$.querySelector(".cards").after(cp);bindCalculator(m);
 $.querySelectorAll(".sr").forEach(e=>e.onclick=()=>{sel=e.dataset.id;render();scrollTo(0,0)})}
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;$.classList.remove("anim");void $.offsetWidth;$.classList.add("anim");render()});
+const updateHomeClock=()=>{const n=new Date(),day=DAYS[n.getDay()],dateText=n.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}),timeText=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");const d=document.getElementById("homeDay"),dt=document.getElementById("homeDate"),tm=document.getElementById("homeTime");if(d)d.textContent=day;if(dt)dt.textContent=dateText;if(tm)tm.textContent=timeText};updateHomeClock();setInterval(updateHomeClock,1000);document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;$.classList.remove("anim");void $.offsetWidth;$.classList.add("anim");render()});
 render();
 autoMarkExpiredClasses();
 setInterval(autoMarkExpiredClasses,30000);
